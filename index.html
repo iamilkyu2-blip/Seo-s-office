@@ -91,10 +91,7 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--text);
-      cursor: pointer;
-      transition: transform 0.1s;
     }
-    .pill:active { transform: scale(0.96); }
     .dot {
       width: 7px;
       height: 7px;
@@ -176,7 +173,7 @@
       font-size: 11px;
       font-weight: 600;
       color: var(--text);
-      max-width: 130px;
+      max-width: 135px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -195,8 +192,8 @@
       border-top: 5px solid rgba(255, 255, 255, 0.96);
     }
     .char-avatar-ring {
-      width: 52px;
-      height: 52px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       padding: 2.5px;
       background: #fff;
@@ -221,11 +218,11 @@
     }
     .char-name-tag {
       margin-top: 3px;
-      background: rgba(58, 42, 29, 0.82);
+      background: rgba(58, 42, 29, 0.84);
       color: #fff;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 600;
-      padding: 1px 7px;
+      padding: 1px 8px;
       border-radius: 999px;
       backdrop-filter: blur(4px);
     }
@@ -431,46 +428,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(30, 20, 10, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 400px;
-      background: var(--card);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .modal h3 { font-size: 16px; font-weight: 700; }
-    .modal label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
-    .modal input {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 13px;
-    }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
-    .btn-ghost {
-      background: #f3ece1; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 600; cursor: pointer;
-    }
-    .btn-primary {
-      background: var(--text); color: #fff; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 600; cursor: pointer;
-    }
   </style>
 </head>
 <body>
@@ -486,9 +443,8 @@
       <div class="header-actions">
         <div class="pill" id="status-summary">
           <span class="dot working"></span>
-          <span id="summary-text">근무 2 · 대기 2</span>
+          <span id="summary-text">근무 3 · 대기 0</span>
         </div>
-        <button class="pill" id="btn-settings" title="Grok API 설정">⚙️ 설정</button>
       </div>
     </header>
 
@@ -513,14 +469,13 @@
         <span id="db-badge" style="color: var(--green); font-size: 11px;">● DB 연결됨</span>
       </div>
       <div class="mention-bar">
-        <button class="mention-btn" data-mention="@피클 ">@피클</button>
-        <button class="mention-btn" data-mention="@그록 ">@그록</button>
-        <button class="mention-btn" data-mention="@이보애 ">@이보애</button>
+        <button class="mention-btn" data-mention="@파프리카 ">@파프리카</button>
+        <button class="mention-btn" data-mention="@단무지 ">@단무지</button>
         <button class="mention-btn" data-mention="@전체 ">@전체</button>
       </div>
       <div class="chat-log" id="chat-log"></div>
       <form class="input-row" id="chat-form">
-        <input type="text" class="input-box" id="chat-input" placeholder="@피클 또는 @그록 으로 업무 지시하기..." autocomplete="off" />
+        <input type="text" class="input-box" id="chat-input" placeholder="@파프리카 또는 @단무지 로 업무 지시하기..." autocomplete="off" />
         <button type="submit" class="send-btn" id="send-btn">지시</button>
       </form>
     </section>
@@ -531,31 +486,7 @@
     </section>
   </div>
 
-  <!-- Settings Modal -->
-  <div class="modal-backdrop" id="modal-backdrop">
-    <div class="modal">
-      <h3>⚙️ 오피스 연동 설정</h3>
-      <div>
-        <label>xAI (Grok) API 키 (선택 · 내 브라우저에만 저장됨)</label>
-        <input type="password" id="grok-key-input" placeholder="xai-..." />
-      </div>
-      <div>
-        <label>Grok 모델</label>
-        <input type="text" id="grok-model-input" value="grok-3-mini" />
-      </div>
-      <div style="font-size: 11.5px; color: var(--muted); line-height: 1.4;">
-        • API 키를 넣어두면 <strong>@그록</strong> 지시 시 그록봇이 바로 대답해요.<br/>
-        • <strong>@피클</strong> 지시는 5분 감시 루틴으로 자동 확인·처리됩니다.
-      </div>
-      <div class="modal-actions">
-        <button class="btn-ghost" id="btn-close-modal">닫기</button>
-        <button class="btn-primary" id="btn-save-modal">저장</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    // Firebase 초기화
     const firebaseConfig = {
       databaseURL: "https://pickle-office-b6d96-default-rtdb.firebaseio.com"
     };
@@ -565,15 +496,13 @@
     const AVATARS = {
       ilkyu: "assets/char-ilkyu.jpg",
       pickle: "assets/char-pickle.jpg",
-      grok: "assets/char-grok.jpg",
       leeboae: "assets/char-leeboae.jpg"
     };
 
     const DEFAULT_MEMBERS = {
-      ilkyu:   { name: "일규", role: "대표", status: "working", message: "업무 지시 대기 중", x: 20, y: 66 },
-      pickle:  { name: "피클", role: "총괄 비서", status: "working", message: "오피스 준비 완료!", x: 49, y: 74 },
-      grok:    { name: "그록봇", role: "리서치·X", status: "standby", message: "API 연결 대기 중", x: 78, y: 66 },
-      leeboae: { name: "이보애 피클", role: "협업 비서", status: "standby", message: "합류 대기 중", x: 56, y: 45 }
+      ilkyu:   { name: "일규", role: "대표", status: "working", message: "업무 지시 대기 중", x: 19, y: 65 },
+      pickle:  { name: "파프리카", role: "총괄 비서", status: "working", message: "파프리카 출근 완료!", x: 49, y: 74 },
+      leeboae: { name: "단무지", role: "협업 비서", status: "working", message: "합류 완료! (5분 감시 가동 중)", x: 78, y: 65 }
     };
 
     let members = { ...DEFAULT_MEMBERS };
@@ -619,7 +548,7 @@
       const m = members[id];
       const input = document.getElementById("chat-input");
       if (id !== "ilkyu" && m) {
-        const tag = id === "leeboae" ? "@이보애 " : id === "grok" ? "@그록 " : "@피클 ";
+        const tag = id === "leeboae" ? "@단무지 " : "@파프리카 ";
         if (!input.value.startsWith("@")) input.value = tag + input.value;
         input.focus();
       }
@@ -636,17 +565,21 @@
       memberList.innerHTML = "";
 
       let workingCount = 0, standbyCount = 0;
-      const order = ["ilkyu", "pickle", "grok", "leeboae"];
+      const order = ["ilkyu", "pickle", "leeboae"];
+      const fixedPos = {
+        ilkyu: { x: 19, y: 65 },
+        pickle: { x: 49, y: 74 },
+        leeboae: { x: 78, y: 65 }
+      };
 
       order.forEach((id) => {
         const m = members[id] || DEFAULT_MEMBERS[id];
         if (m.status === "working") workingCount++; else standbyCount++;
 
-        // Map Node
         const node = document.createElement("div");
         node.className = "char-node";
-        node.style.left = `${m.x || DEFAULT_MEMBERS[id].x}%`;
-        node.style.top = `${m.y || DEFAULT_MEMBERS[id].y}%`;
+        node.style.left = `${fixedPos[id].x}%`;
+        node.style.top = `${fixedPos[id].y}%`;
         node.onclick = () => pickMember(id);
         node.innerHTML = `
           <div class="speech-bubble">${escapeHtml(m.message || "대기 중")}</div>
@@ -658,7 +591,6 @@
         `;
         charsLayer.appendChild(node);
 
-        // Chip
         const chip = document.createElement("button");
         chip.className = `chip ${selectedId === id ? "active" : ""}`;
         chip.onclick = () => pickMember(id);
@@ -669,7 +601,6 @@
         `;
         chipsRow.appendChild(chip);
 
-        // List Row
         const row = document.createElement("div");
         row.className = "member-row";
         row.innerHTML = `
@@ -693,7 +624,6 @@
       return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
     }
 
-    // DB Listeners
     db.ref("office/members").on("value", (snap) => {
       const val = snap.val();
       if (val) {
@@ -710,7 +640,7 @@
       const val = snap.val() || {};
       const items = Object.values(val).sort((a, b) => (a.ts || 0) - (b.ts || 0));
       if (items.length === 0) {
-        log.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12px;padding:16px 0;">아직 지시 내역이 없어요. 아래에서 @피클 또는 @그록 에게 일을 시켜보세요!</div>`;
+        log.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12px;padding:16px 0;">아직 지시 내역이 없어요. 아래에서 @파프리카 또는 @단무지 에게 일을 시켜보세요!</div>`;
         return;
       }
       items.forEach((msg) => {
@@ -735,7 +665,6 @@
       log.scrollTop = log.scrollHeight;
     });
 
-    // Mention buttons
     document.querySelectorAll(".mention-btn").forEach(btn => {
       btn.onclick = () => {
         const input = document.getElementById("chat-input");
@@ -744,7 +673,6 @@
       };
     });
 
-    // Send Command
     document.getElementById("chat-form").onsubmit = async (e) => {
       e.preventDefault();
       const input = document.getElementById("chat-input");
@@ -752,84 +680,17 @@
       if (!text) return;
       input.value = "";
 
-      const now = Date.now();
       await db.ref("office/messages").push({
         senderId: "ilkyu",
         senderName: "일규",
         text,
-        ts: now,
+        ts: Date.now(),
         handled: false
       });
       await db.ref("office/members/ilkyu").update({
         status: "working",
         message: text.slice(0, 28)
       });
-
-      // @그록 호출 처리
-      if (text.includes("@그록") || text.toLowerCase().includes("@grok")) {
-        const apiKey = localStorage.getItem("grok_api_key");
-        const model = localStorage.getItem("grok_model") || "grok-3-mini";
-        if (!apiKey) {
-          await db.ref("office/messages").push({
-            senderId: "grok",
-            senderName: "그록봇",
-            text: "우측 상단 ⚙️ 설정에서 xAI API 키를 입력해 주시면 바로 응답할 수 있어요!",
-            ts: Date.now()
-          });
-          return;
-        }
-        await db.ref("office/members/grok").update({ status: "working", message: "생각 중..." });
-        try {
-          const res = await fetch("https://api.x.ai/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${apiKey}`
-            },
-            body: JSON.stringify({
-              model,
-              messages: [
-                { role: "system", content: "너는 일규 대표의 합동 비서실 소속 AI 비서 '그록봇'이다. 한국어 존댓말로 간결하고 유능하게 보고하라." },
-                { role: "user", content: text }
-              ]
-            })
-          });
-          const data = await res.json();
-          const reply = data?.choices?.[0]?.message?.content || `오류: ${JSON.stringify(data)}`;
-          await db.ref("office/messages").push({
-            senderId: "grok",
-            senderName: "그록봇",
-            text: reply,
-            ts: Date.now()
-          });
-          await db.ref("office/members/grok").update({ status: "working", message: reply.slice(0, 26) });
-        } catch (err) {
-          await db.ref("office/messages").push({
-            senderId: "grok",
-            senderName: "그록봇",
-            text: `연결 오류가 발생했어요: ${err.message}`,
-            ts: Date.now()
-          });
-          await db.ref("office/members/grok").update({ status: "standby", message: "API 오류" });
-        }
-      }
-    };
-
-    // Modal
-    const backdrop = document.getElementById("modal-backdrop");
-    document.getElementById("btn-settings").onclick = () => {
-      document.getElementById("grok-key-input").value = localStorage.getItem("grok_api_key") || "";
-      document.getElementById("grok-model-input").value = localStorage.getItem("grok_model") || "grok-3-mini";
-      backdrop.classList.add("open");
-    };
-    document.getElementById("btn-close-modal").onclick = () => backdrop.classList.remove("open");
-    document.getElementById("btn-save-modal").onclick = () => {
-      const key = document.getElementById("grok-key-input").value.trim();
-      const model = document.getElementById("grok-model-input").value.trim() || "grok-3-mini";
-      if (key) localStorage.setItem("grok_api_key", key); else localStorage.removeItem("grok_api_key");
-      localStorage.setItem("grok_model", model);
-      if (key) db.ref("office/members/grok").update({ status: "working", message: "API 연결 완료!" });
-      backdrop.classList.remove("open");
     };
 
     render();
