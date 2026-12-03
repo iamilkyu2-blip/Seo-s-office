@@ -354,6 +354,36 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
+    .msg-img {
+      display: block;
+      max-width: 100%;
+      max-height: 320px;
+      border-radius: 10px;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+    .photo-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 40px;
+      height: 40px;
+      font-size: 17px;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .photo-preview {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .photo-preview.on { display: flex; }
+    .photo-preview img { height: 44px; border-radius: 8px; border: 1px solid var(--border); }
+    .photo-preview button { border: none; background: none; color: #b91c1c; font-size: 12px; cursor: pointer; }
 
     .input-row {
       display: flex;
@@ -474,7 +504,14 @@
         <button class="mention-btn" data-mention="@전체 ">@전체</button>
       </div>
       <div class="chat-log" id="chat-log"></div>
+      <div class="photo-preview" id="photo-preview">
+        <img id="photo-preview-img" alt="" />
+        <span id="photo-preview-size"></span>
+        <button type="button" id="photo-clear">삭제</button>
+      </div>
       <form class="input-row" id="chat-form">
+        <input type="file" id="photo-input" accept="image/*" hidden />
+        <button type="button" class="photo-btn" id="photo-btn" title="사진 첨부 (붙여넣기도 가능)">📷</button>
         <input type="text" class="input-box" id="chat-input" placeholder="@파프리카 또는 @단무지 로 업무 지시하기..." autocomplete="off" />
         <button type="submit" class="send-btn" id="send-btn">지시</button>
       </form>
@@ -658,6 +695,7 @@
               <span class="msg-time">${timeStr}</span>
             </div>
             <div class="msg-text">${escapeHtml(msg.text || "")}</div>
+            ${msg.imageUrl ? `<img class="msg-img" src="${msg.imageUrl}" alt="첨부 사진" loading="lazy" onclick="window.open(this.src, '_blank')" />` : ""}
           </div>
         `;
         log.appendChild(div);
@@ -673,23 +711,90 @@
       };
     });
 
+    // ── 사진 첨부: 업로드 전에 브라우저에서 축소·압축해 dataURL 로 저장 (Storage 설정 불필요) ──
+    let pendingImage = null;
+    const MAX_DIM = 1000;
+    const SHORT_MSG = "(사진)";
+
+    function resizeImage(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          let { width: w, height: h } = img;
+          const scale = Math.min(1, MAX_DIM / Math.max(w, h));
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          let q = 0.72;
+          let dataUrl = canvas.toDataURL("image/jpeg", q);
+          while (dataUrl.length > 400000 && q > 0.4) {   // 약 400KB 넘으면 품질을 낮춤
+            q -= 0.08;
+            dataUrl = canvas.toDataURL("image/jpeg", q);
+          }
+          resolve(dataUrl);
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function setPendingImage(dataUrl) {
+      pendingImage = dataUrl;
+      const box = document.getElementById("photo-preview");
+      document.getElementById("photo-preview-img").src = dataUrl;
+      document.getElementById("photo-preview-size").textContent =
+        `${Math.round((dataUrl.length * 0.75) / 1024)}KB · 전송 전`;
+      box.classList.add("on");
+    }
+
+    function clearPendingImage() {
+      pendingImage = null;
+      document.getElementById("photo-preview").classList.remove("on");
+      document.getElementById("photo-preview-img").removeAttribute("src");
+    }
+
+    document.getElementById("photo-btn").onclick = () => document.getElementById("photo-input").click();
+    document.getElementById("photo-clear").onclick = clearPendingImage;
+    document.getElementById("photo-input").onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      setPendingImage(await resizeImage(file));
+      document.getElementById("chat-input").focus();
+    };
+
+    // 클립보드 붙여넣기 (스크린샷 등)
+    document.addEventListener("paste", async (e) => {
+      const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/"));
+      if (!item) return;
+      e.preventDefault();
+      setPendingImage(await resizeImage(item.getAsFile()));
+    });
+
     document.getElementById("chat-form").onsubmit = async (e) => {
       e.preventDefault();
       const input = document.getElementById("chat-input");
       const text = input.value.trim();
-      if (!text) return;
+      if (!text && !pendingImage) return;
       input.value = "";
+      const imageUrl = pendingImage;
+      clearPendingImage();
 
       await db.ref("office/messages").push({
         senderId: "ilkyu",
         senderName: "일규",
-        text,
+        text: text || SHORT_MSG,
+        ...(imageUrl ? { imageUrl } : {}),
         ts: Date.now(),
         handled: false
       });
       await db.ref("office/members/ilkyu").update({
         status: "working",
-        message: text.slice(0, 28)
+        message: (text || (imageUrl ? "사진 첨부" : "")).slice(0, 28)
       });
     };
 
