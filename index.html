@@ -356,12 +356,66 @@
     }
     .msg-img {
       display: block;
+      width: auto;
       max-width: 100%;
-      max-height: 320px;
+      max-height: 220px;
+      object-fit: contain;
       border-radius: 10px;
       margin-top: 6px;
       border: 1px solid var(--border);
       cursor: zoom-in;
+      background: #fff;
+      transition: opacity .15s ease;
+    }
+    .msg-img:hover { opacity: .88; }
+    /* 라이트박스: 사진 클릭 시 페이지 안에서 원본 크기로 크게 보기 */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(17, 24, 39, .78);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+    }
+    .lightbox.on { display: flex; }
+    .lightbox img {
+      width: auto;
+      height: auto;
+      max-width: 92vw;
+      max-height: 86vh;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, .45);
+      cursor: zoom-out;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .4);
+      background: rgba(255, 255, 255, .16);
+      color: #fff;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .lightbox-close:hover { background: rgba(255, 255, 255, .28); }
+    .lightbox-hint {
+      position: absolute;
+      bottom: 18px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255, 255, 255, .78);
     }
     .photo-btn {
       background: #fff;
@@ -461,6 +515,11 @@
   </style>
 </head>
 <body>
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="첨부 사진 크게 보기">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="닫기">×</button>
+    <img id="lightbox-img" alt="첨부 사진 원본" />
+    <div class="lightbox-hint">배경 · × 버튼 · ESC 키로 닫기</div>
+  </div>
   <div class="app">
     <header class="header">
       <div class="brand">
@@ -680,6 +739,7 @@
         log.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12px;padding:16px 0;">아직 지시 내역이 없어요. 아래에서 @파프리카 또는 @단무지 에게 일을 시켜보세요!</div>`;
         return;
       }
+      const scrollLogToBottom = () => { log.scrollTop = log.scrollHeight; };
       items.forEach((msg) => {
         const sid = msg.senderId || "ilkyu";
         const m = members[sid] || DEFAULT_MEMBERS[sid] || DEFAULT_MEMBERS.ilkyu;
@@ -695,12 +755,44 @@
               <span class="msg-time">${timeStr}</span>
             </div>
             <div class="msg-text">${escapeHtml(msg.text || "")}</div>
-            ${msg.imageUrl ? `<img class="msg-img" src="${msg.imageUrl}" alt="첨부 사진" loading="lazy" onclick="window.open(this.src, '_blank')" />` : ""}
+            ${msg.imageUrl ? `<img class="msg-img" src="${msg.imageUrl}" alt="첨부 사진" />` : ""}
           </div>
         `;
         log.appendChild(div);
+        // 이미지 로딩이 끝나면(=말풍선 높이가 확정되면) 다시 맨 아래로 내려 사진이 잘린 채 멈추지 않게 한다
+        div.querySelectorAll(".msg-img").forEach((img) => {
+          if (img.complete) return;
+          img.addEventListener("load", scrollLogToBottom, { once: true });
+        });
       });
-      log.scrollTop = log.scrollHeight;
+      scrollLogToBottom();
+    });
+
+    // ── 사진 크게 보기(라이트박스): 새 창 대신 페이지 안 오버레이로 표시 ──
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    function openLightbox(src) {
+      lightboxImg.src = src;
+      lightbox.classList.add("on");
+      lightbox.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+    function closeLightbox() {
+      lightbox.classList.remove("on");
+      lightbox.setAttribute("aria-hidden", "true");
+      lightboxImg.removeAttribute("src");
+      document.body.style.overflow = "";
+    }
+    document.getElementById("chat-log").addEventListener("click", (e) => {
+      const img = e.target.closest(".msg-img");
+      if (img) openLightbox(img.src);
+    });
+    document.getElementById("lightbox-close").onclick = closeLightbox;
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox || e.target === lightboxImg) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lightbox.classList.contains("on")) closeLightbox();
     });
 
     document.querySelectorAll(".mention-btn").forEach(btn => {
