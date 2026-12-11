@@ -2,1248 +2,1530 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5f3">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="KLOSET">
-  <title>KLOSET - Fashion Creator Economy</title>
-  
-  <script src="https://cdn.tailwindcss.com">
-    function openCommentModal() {
-      showToast('💬 댓글 창이 곧 열립니다.');
+  <title>KLOSET</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Ink, warm gray, and one clay accent. No second highlight color. */
+    :root {
+      --bg: #f6f5f3;
+      --surface: #ffffff;
+      --ink: #1c1b19;
+      --muted: #534e48;
+      --line: #e4e0d8;
+      --accent: #8c3d2f;
+      --photo: #efece6;
+      --soft: #eceae4;
     }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Noto Sans KR', 'WenQuanYi Micro Hei', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3, p { margin: 0; }
+    ::selection { background: #eadfce; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .hidden { display: none !important; }
 
-  </script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#fff5f2',
-              100: '#ffe8e1',
-              500: '#ff5a36',
-              600: '#e04220',
-              900: '#7a1b07',
-            },
-            gold: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-            }
-          }
-        }
+    #app {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    @media (min-width: 760px) {
+      body {
+        display: grid;
+        place-items: center;
+        background: #d9d4cc;
+      }
+      #app {
+        width: 420px;
+        height: min(860px, calc(100dvh - 48px));
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        box-shadow: 0 24px 70px rgba(40, 32, 24, 0.18);
       }
     }
-  
-    function openCommentModal() {
-      showToast('💬 댓글 창이 곧 열립니다.');
+
+    .app-header {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(4px + env(safe-area-inset-top)) 8px 4px 20px;
+      background: var(--bg);
+    }
+    .wordmark {
+      border: 0;
+      background: none;
+      min-height: 44px;
+      padding: 0 2px;
+      font-family: 'Cormorant Garamond', 'Times New Roman', serif;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .header-actions { display: flex; align-items: center; }
+    .header-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 8px;
+      border: 0;
+      background: none;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    .avatar-btn {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: none;
+      padding: 0;
+      display: grid;
+      place-items: center;
+    }
+    .avatar-btn span,
+    .mono {
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 600;
+    }
+    .avatar-btn span { width: 32px; height: 32px; font-size: 13px; }
+    .mono { width: 56px; height: 56px; font-size: 20px; flex: none; }
+
+    .app-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      padding-bottom: 28px;
+    }
+    .app-main::-webkit-scrollbar,
+    .rail::-webkit-scrollbar,
+    .cats::-webkit-scrollbar { display: none; }
+    .rail, .cats { scrollbar-width: none; }
+
+    .pad { padding-left: 20px; padding-right: 20px; }
+    .meta { font-size: 12px; line-height: 1.45; color: var(--muted); font-weight: 500; }
+    .quiet { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+    .subnav {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 12px 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .feed-tabs { display: flex; gap: 18px; }
+    .feed-tab-btn {
+      min-height: 44px;
+      padding: 0 0 8px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: none;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .feed-tab-btn.is-active {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+      font-weight: 600;
+    }
+    #btn-bodysync-toggle {
+      min-height: 44px;
+      padding: 0 8px 8px;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+    }
+    #btn-bodysync-toggle.is-on { color: var(--ink); font-weight: 600; }
+    #btn-bodysync-toggle.is-on::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      margin-right: 6px;
+      background: var(--accent);
     }
 
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #0b0c10;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
+    .post + .post { margin-top: 28px; border-top: 1px solid var(--line); }
+    .author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px 12px;
     }
-    .hide-scrollbar::-webkit-scrollbar { display: none; }
-    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes slideUp {
-      from { transform: translateY(100%); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+    .author img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; }
+    .author-copy { min-width: 0; flex: 1; }
+    .author-name { display: flex; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 600; }
+    .text-btn {
+      min-height: 44px;
+      padding: 0 4px;
+      border: 0;
+      background: none;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
-    .animate-slide-up { animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .glass-header {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
+    .photo { position: relative; background: var(--photo); }
+    .photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+    .photo-note {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      max-width: calc(100% - 24px);
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 2px;
+      background: rgba(255, 252, 249, 0.94);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+    }
+    .post-actions { display: flex; align-items: center; gap: 2px; padding: 6px 12px 0; }
+    .icon-btn, .stat-btn {
+      min-height: 44px;
+      padding: 0 8px;
+      border: 0;
+      background: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .icon-btn svg, .heart-icon { width: 22px; height: 22px; }
+    .heart-icon, .icon-btn svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .heart-icon.is-liked { fill: var(--accent); stroke: var(--accent); color: var(--accent); }
+    .stat { min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; font-size: 14px; font-weight: 500; }
+    .cta { padding: 4px 20px 0; }
+    .caption { padding: 14px 20px 0; font-size: 14px; line-height: 24px; }
+    #tab-home .photo img { aspect-ratio: 390 / 476; }
+    .link-btn {
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .caption-tools { padding: 0 20px 8px; }
+
+    .btn-solid, .btn-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .btn-solid { min-height: 48px; border: 0; background: var(--ink); color: #fff; }
+    .btn-line { min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--ink); }
+
+    .page-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px 4px;
+    }
+    .page-head h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+    .lede { font-size: 14px; }
+    .shop-intro { padding-top: 4px; }
+    .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .toggle {
+      min-height: 44px;
+      padding: 0 4px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+    }
+    .toggle.is-on { color: var(--ink); font-weight: 600; }
+    .cats { display: flex; gap: 2px; overflow-x: auto; padding: 8px 12px 0 12px; }
+    .cat-btn {
+      min-height: 44px;
+      padding: 0 10px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: none;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .cat-btn.is-active { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+    .products {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px 12px;
+      padding: 16px 20px 28px;
+    }
+    .product-photo { position: relative; background: var(--photo); aspect-ratio: 1; }
+    .product-photo img { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
+    .badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+      padding: 5px 6px;
+    }
+    .brand { margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .product-card h3 {
+      margin-top: 2px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.7em;
+    }
+    .product-meta { margin-top: 4px; font-size: 12px; color: var(--muted); }
+    .product-buy { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .price { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .product-buy button {
+      min-height: 44px;
+      min-width: 64px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 4px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .creator-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 20px 0; }
+    .creator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 68px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      text-align: left;
+    }
+    .creator.is-active { border-color: var(--ink); }
+    .creator img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; }
+    .creator span { min-width: 0; }
+    .creator strong, .creator em {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .creator strong { font-size: 13px; font-weight: 600; }
+    .creator em { font-style: normal; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .room-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px 0;
+      font-size: 14px;
+    }
+    .room-line p { min-width: 0; }
+    .room-line strong { font-weight: 600; margin-right: 6px; }
+    .segment-wrap { padding: 12px 20px 0; }
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: var(--soft);
+      border-radius: 6px;
+    }
+    .segment button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .segment button.is-active { background: #fff; color: var(--ink); font-weight: 600; }
+    .look-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px 10px;
+    }
+    .look-top h3 { font-size: 15px; font-weight: 600; }
+    .look .inset { padding: 12px 20px 8px; }
+    .rail-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px 10px;
+    }
+    .rail-head h3 { font-size: 15px; font-weight: 600; }
+    .closet-list { padding: 0 20px 24px; }
+    .item {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 12px;
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+    }
+    .item img { width: 76px; height: 96px; object-fit: cover; background: var(--photo); }
+    .item h3 { font-size: 14px; font-weight: 600; line-height: 1.35; }
+    .item .meta { margin-top: 4px; }
+    .item-buy { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .item-buy button {
+      min-height: 44px;
+      min-width: 72px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 4px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .canvas {
+      margin: 16px 20px 0;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .canvas-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+    .canvas-head h3 { font-size: 15px; font-weight: 600; }
+    .canvas-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .slot { background: var(--bg); padding: 6px 4px 8px; }
+    .slot-img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+    .slot-label {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.7em;
+    }
+    .add-wrap { padding: 16px 20px 0; }
+    .rail { display: flex; gap: 10px; overflow-x: auto; padding: 0 20px 4px; }
+    .piece {
+      flex: 0 0 136px;
+      padding: 8px;
+      border: 1px solid transparent;
+      background: var(--surface);
+      text-align: left;
+      cursor: pointer;
+    }
+    .piece.is-selected { border-color: var(--ink); }
+    .piece img { width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--photo); }
+    .piece-brand { margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .piece-name { font-size: 13px; font-weight: 600; line-height: 1.35; }
+    .piece-size { margin-top: 2px; font-size: 12px; color: var(--muted); }
+    .wardrobe-end { height: 28px; }
+
+    .tabbar {
+      position: relative;
+      z-index: 20;
+      flex: none;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #fff;
+      border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn {
+      min-height: 56px;
+      padding: 6px 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .nav-btn svg { width: 22px; height: 22px; }
+    .nav-btn.is-active {
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: inset 0 2px 0 var(--ink);
+    }
+
+    .modal {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(28, 27, 25, 0.48);
+    }
+    .modal-fill { align-items: stretch; background: #141311; }
+    .sheet {
+      width: 100%;
+      max-height: 92%;
+      overflow: auto;
+      background: #fff;
+      border-radius: 16px 16px 0 0;
+      padding: 8px 20px calc(20px + env(safe-area-inset-bottom));
+    }
+    .sheet-tall {
+      height: 92%;
+      max-height: 92%;
+      display: flex;
+      flex-direction: column;
+    }
+    .sheet-body { flex: 1; min-height: 0; overflow: auto; padding-bottom: 8px; }
+    .grab {
+      width: 36px;
+      height: 4px;
+      margin: 4px auto 10px;
+      border-radius: 4px;
+      background: var(--line);
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 48px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .sheet-head h3 { font-size: 16px; font-weight: 600; }
+    .icon-close {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: none;
+      color: var(--ink);
+      font-size: 24px;
+      line-height: 1;
+    }
+    .avatar-sm { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; }
+    .on-photo { color: #f3efe8; }
+    .segment.spaced { margin-bottom: 14px; }
+    .profile { display: flex; align-items: center; gap: 14px; }
+    .profile h3 { font-size: 16px; font-weight: 600; }
+    .profile .meta + .meta { margin-top: 2px; }
+    .panel { margin-top: 20px; padding: 16px; border: 1px solid var(--line); }
+    .panel-top { display: flex; align-items: baseline; justify-content: space-between; }
+    .panel h3 { font-size: 14px; font-weight: 600; }
+    .money { margin: 6px 0 14px; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .split strong { display: block; margin-top: 4px; font-size: 14px; }
+    .block-label { display: block; margin-top: 18px; font-size: 14px; font-weight: 600; }
+    .price-row { display: flex; gap: 8px; margin-top: 10px; }
+    .price-opt {
+      flex: 1;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .price-opt.is-active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .choice, .tone-option {
+      min-height: 64px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fff;
+      text-align: left;
+    }
+    .choice.is-active, .tone-option.is-active { border-color: var(--ink); }
+    .choice strong, .tone-option strong { display: block; font-size: 14px; font-weight: 600; }
+    .choice small, .tone-option small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); font-weight: 400; }
+    .swatch { display: block; width: 14px; height: 14px; border-radius: 50%; margin-bottom: 8px; }
+    .count-note { padding: 14px; background: var(--bg); border: 1px solid var(--line); }
+    .count-note .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 600; }
+    .count-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .count-grid div { background: #fff; border: 1px solid var(--line); text-align: center; padding: 8px 2px; font-size: 12px; color: var(--muted); }
+    .count-grid strong { display: block; margin-top: 2px; color: var(--ink); font-size: 14px; }
+    .locked {
+      position: relative;
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .locked-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px; filter: blur(5px); opacity: 0.7; }
+    .locked-grid div { background: var(--photo); aspect-ratio: 1; }
+    .locked-grid img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+    .locked-copy {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 16px;
+      text-align: center;
+      background: rgba(20, 19, 17, 0.45);
+      color: #fff;
+    }
+    .locked-copy strong { font-size: 14px; }
+    .locked-copy span { font-size: 12px; color: #f3efe8; }
+    .price-line { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 10px; font-size: 14px; }
+    .price-line strong { font-size: 16px; }
+    .kv { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .kv span { color: var(--muted); }
+    .stack-top { margin-top: 16px; }
+    .upload-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 140px;
+      padding: 16px;
+      border: 1px dashed #cfcabe;
+      background: #faf9f7;
+      text-align: center;
+      cursor: pointer;
+    }
+    .upload-zone strong { font-size: 14px; }
+    .preview { display: flex; flex-direction: column; align-items: center; }
+    .preview img { width: 120px; height: 120px; object-fit: contain; background: #fff; }
+    .field { margin-top: 14px; }
+    .field label, .field > span { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+    .field input, .field select, .search-input, .live-chat input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fff;
+      font-size: 14px;
+    }
+    input::placeholder { color: var(--muted); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cat-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .upload-cat-btn {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .upload-cat-btn.is-active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .search-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .search-card { border: 1px solid var(--line); background: #fff; padding: 8px; text-align: left; }
+    .search-card img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+    .search-card p { margin-top: 6px; font-size: 12px; font-weight: 600; }
+    .help { margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+    .live { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; color: #fff; }
+    .live-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .live-top, .live-bottom { position: relative; z-index: 1; }
+    .live-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(12px + env(safe-area-inset-top)) 12px 0;
+    }
+    .live-who {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: rgba(20, 19, 17, 0.72);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .live-top .icon-close { color: #fff; background: rgba(20, 19, 17, 0.72); }
+    .live-bottom {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
+      background: linear-gradient(transparent, rgba(12, 11, 10, 0.78) 28%);
+    }
+    .live-now { background: rgba(20, 19, 17, 0.88); padding: 12px 14px; }
+    .live-now strong { display: block; margin: 4px 0; font-size: 14px; font-weight: 600; }
+    .live-now .meta { color: #f0ebe4; }
+    .live-chat { display: flex; gap: 8px; }
+    .live-chat input { background: #2a2724; color: #fff; border-color: transparent; }
+    .live-chat input::placeholder { color: #e6e0d8; }
+    .live-chat button {
+      min-height: 44px;
+      min-width: 72px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: calc(76px + env(safe-area-inset-bottom));
+      z-index: 60;
+      padding: 12px 14px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 14px;
+      line-height: 1.45;
+      text-align: center;
+      border-radius: 4px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.is-in { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toast { transition: none; }
     }
   </style>
 </head>
-<body class="flex justify-center items-center min-h-screen bg-gray-950 sm:p-4">
-
-  <!-- Mobile App Frame Container -->
-  <div class="w-full max-w-[420px] h-[100dvh] min-h-[100dvh] bg-white sm:rounded-[40px] shadow-2xl flex flex-col relative overflow-hidden mx-auto">
-
-    <!-- Top App Header -->
-    <header class="px-4 py-3 glass-header border-b border-gray-100 flex items-center justify-between sticky top-0 z-30">
-      <!-- 1. Clickable Logo (Goes to Home) -->
-      <div onclick="switchTab('home')" class="cursor-pointer flex items-center gap-1.5" title="홈 피드로 이동">
-        <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-pulse"></span>
-        <h1 class="font-serif font-bold text-xl tracking-wider text-gray-900 hover:text-brand-600 transition">KLOSET</h1>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <!-- 2. Live Broadcast Button -->
-        <button onclick="openLiveModal()" class="px-2 py-1 bg-red-50 text-red-600 border border-red-200 rounded-full text-[10px] font-bold flex items-center gap-1 animate-pulse" title="실시간 착장 피팅 라이브">
-          <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
-          <span>LIVE</span>
-        </button>
-
-        <!-- 3. Country / Currency Setting -->
-        <button onclick="openOnboardingModal()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition" id="btn-lang">
-          <span>🇰🇷</span> <span>KRW</span>
-        </button>
-
-        <!-- 4. Profile Avatar Button (Goes directly to MyPage) -->
-        <button onclick="openMyPageModal()" class="w-7 h-7 rounded-full bg-brand-500 text-white font-bold text-xs flex items-center justify-center shadow-sm hover:ring-2 hover:ring-brand-500 transition" title="내 프로필 & 수익 스튜디오">
-          P
-        </button>
+<body>
+  <div id="app">
+    <header class="app-header">
+      <h1><button type="button" class="wordmark" onclick="switchTab('home')">KLOSET</button></h1>
+      <div class="header-actions">
+        <button type="button" class="header-btn" onclick="openLiveModal()" aria-label="라이브">라이브</button>
+        <button type="button" class="header-btn" id="btn-lang" onclick="openOnboardingModal()" aria-label="국가와 통화">KR</button>
+        <button type="button" class="avatar-btn" onclick="openMyPageModal()" aria-label="내 프로필"><span>P</span></button>
       </div>
     </header>
-    <!-- PWA Install Banner (Mobile Standalone Prompt) -->
-    <div id="pwa-install-banner" class="bg-gradient-to-r from-brand-600 to-indigo-600 text-white px-3 py-1.5 flex items-center justify-between text-xs shadow-md transition">
-      <div class="flex items-center gap-1.5">
-        <span class="text-sm">📱</span>
-        <span class="text-[11px] font-bold">홈 화면에 클로젯 앱 추가하기</span>
-      </div>
-      <button onclick="installPWA()" class="px-2.5 py-0.5 bg-white text-brand-600 font-extrabold rounded-full text-[10px] shadow-xs hover:bg-brand-50 transition">
-        앱 설치
-      </button>
-    </div>
 
-
-    <!-- Main Content Area -->
-    <main class="flex-1 overflow-y-auto pb-28 hide-scrollbar">
-
-      <!-- ==================== TAB 1: HOME FEED (ALGORITHM & FOLLOWING) ==================== -->
-      <section id="tab-home" class="space-y-3 pt-2.5">
-        <!-- Feed Mode Switcher (추천 / 팔로잉) & Body-Sync Switch -->
-        <div class="px-4 flex items-center justify-between">
-          <div class="flex items-center gap-3 text-xs font-bold">
-            <button onclick="toggleFeedTab('foryou', this)" class="feed-tab-btn active text-gray-900 border-b-2 border-brand-500 pb-1">추천 (For You)</button>
-            <button onclick="toggleFeedTab('following', this)" class="feed-tab-btn text-gray-400 pb-1 hover:text-gray-600">팔로잉 (구독중)</button>
+    <main class="app-main">
+      <section id="tab-home">
+        <div class="subnav">
+          <div class="feed-tabs">
+            <button type="button" class="feed-tab-btn is-active" aria-current="true" onclick="toggleFeedTab('foryou', this)">추천</button>
+            <button type="button" class="feed-tab-btn" onclick="toggleFeedTab('following', this)">팔로잉</button>
           </div>
+          <button type="button" id="btn-bodysync-toggle" aria-pressed="false" onclick="toggleBodySyncFilter(this)">내 체형 165cm</button>
+        </div>
 
-          <!-- Body-Sync Filter Toggle -->
-          <button onclick="toggleBodySyncFilter(this)" id="btn-bodysync-toggle" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700 border border-gray-200 flex items-center gap-1 hover:bg-brand-50 hover:text-brand-600 transition">
-            <span>🎯</span>
-            <span>내 체형만 (165cm)</span>
+        <div id="home-feed-posts">
+          <article class="post post-card" data-height="165" data-weight="52">
+            <div class="author">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="hyemin_look">
+              <div class="author-copy">
+                <div class="author-name">hyemin_look <span class="quiet">팔로잉</span></div>
+                <p class="meta">165cm · 52kg · 골반 있는 체형</p>
+              </div>
+              <button type="button" class="text-btn" onclick="openCreatorClosetPreview('hyemin')">옷장 48</button>
+            </div>
+            <div class="photo">
+              <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80" alt="노란 크롭 후디와 스웨트팬츠 착장">
+              <button type="button" class="photo-note" onclick="promptVIPUnlock('hyemin')">가디건 치수 · 멤버십</button>
+            </div>
+            <div class="post-actions">
+              <button type="button" class="icon-btn" onclick="toggleLike(this)" aria-label="좋아요">
+                <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                <span class="like-count">1,829</span>
+              </button>
+              <button type="button" class="icon-btn" onclick="openCommentModal()" aria-label="댓글">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                <span>42</span>
+              </button>
+            </div>
+            <div class="cta">
+              <button type="button" class="btn-solid" onclick="promptVIPUnlock('hyemin')">멤버십 · 월 ₩4,900</button>
+            </div>
+            <p class="caption post-caption">성수동 나들이룩. 165cm 기준 밑단 크롭 기장이 딱 맞습니다. 브랜드명과 실측 치수, 구매 링크는 VIP 옷장에 올려 두었습니다.</p>
+            <div class="caption-tools">
+              <button type="button" class="link-btn" onclick="translatePostText(this)">번역</button>
+            </div>
+          </article>
+
+          <article class="post post-card" data-height="168" data-weight="78">
+            <div class="author">
+              <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=100&q=80" alt="grace_fit">
+              <div class="author-copy">
+                <div class="author-name">grace_fit <span class="quiet">구독 중</span></div>
+                <p class="meta">168cm · 78kg · 플러스 핏</p>
+              </div>
+            </div>
+            <div class="photo">
+              <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80" alt="세일러 드레스 착장">
+              <button type="button" class="photo-note" onclick="openTagModal('더바넷', '세일러 칼라 미니 드레스', 'FREE · 루즈핏', '총장 82cm · 어깨 39cm')">더바넷 · FREE</button>
+            </div>
+            <div class="post-actions">
+              <span class="stat">좋아요 2,410</span>
+              <button type="button" class="stat-btn" onclick="openCommentModal()">댓글 58</button>
+            </div>
+            <div class="cta">
+              <button type="button" class="btn-solid" onclick="switchTab('vip')">치수와 구매 링크</button>
+            </div>
+            <p class="caption">78kg에도 날씬해 보이는 드레스 핏입니다. 허리둘레와 실착 핏은 VIP 옷장에 적어 두었습니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="tab-shop" class="hidden">
+        <div class="page-head">
+          <h2>쇼핑</h2>
+        </div>
+        <div class="pad shop-intro">
+          <p class="lede"><span id="shop-greeting-name">일규</span>님 · 165cm</p>
+          <button type="button" id="shop-user-tone-badge" class="link-btn" onclick="openToneSelectModal()">여름 쿨톤</button>
+          <div class="toggles">
+            <button type="button" id="btn-toggle-tone" class="toggle is-on" aria-pressed="true" onclick="togglePersonalColorFilter(this)">퍼스널컬러 <span id="tone-filter-state">켜짐</span></button>
+            <button type="button" id="btn-toggle-match" class="toggle is-on" aria-pressed="true" onclick="toggleWardrobeMatchFilter(this)">옷장 궁합 <span id="match-filter-state">켜짐</span></button>
+          </div>
+        </div>
+        <div class="cats">
+          <button type="button" class="cat-btn is-active" data-cat="all" onclick="selectShopCategory(this)">전체</button>
+          <button type="button" class="cat-btn" data-cat="top" onclick="selectShopCategory(this)">상의</button>
+          <button type="button" class="cat-btn" data-cat="bottom" onclick="selectShopCategory(this)">하의</button>
+          <button type="button" class="cat-btn" data-cat="shoes" onclick="selectShopCategory(this)">신발</button>
+          <button type="button" class="cat-btn" data-cat="acc" onclick="selectShopCategory(this)">모자</button>
+        </div>
+        <div class="products">
+          <article class="product-card" data-cat="shoes">
+            <div class="product-photo">
+              <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=300&q=80" alt="아디다스 삼바 클래식 OG 화이트">
+              <span class="badge">핏 99</span>
+            </div>
+            <p class="brand">아디다스</p>
+            <h3>삼바 클래식 OG 화이트</h3>
+            <p class="product-meta" data-base="240 · 저스트 핏">쿨톤 · 240 · 저스트 핏</p>
+            <div class="product-buy">
+              <span class="price">₩139,000</span>
+              <button type="button" onclick="handlePlatformShop('아디다스 삼바 OG', '139,000')">구매</button>
+            </div>
+          </article>
+          <article class="product-card" data-cat="top">
+            <div class="product-photo">
+              <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=300&q=80" alt="더바넷 펀칭 니트 크롭 가디건">
+              <span class="badge">핏 97</span>
+            </div>
+            <p class="brand">더바넷</p>
+            <h3>펀칭 니트 크롭 가디건</h3>
+            <p class="product-meta" data-base="S · 총장 48cm">쿨톤 · S · 총장 48cm</p>
+            <div class="product-buy">
+              <span class="price">₩128,000</span>
+              <button type="button" onclick="handlePlatformShop('더바넷 크롭 가디건', '128,000')">구매</button>
+            </div>
+          </article>
+          <article class="product-card" data-cat="bottom">
+            <div class="product-photo">
+              <img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=300&q=80" alt="무브먼트 핀턱 와이드 슬랙스">
+              <span class="badge">핏 95</span>
+            </div>
+            <p class="brand">무브먼트</p>
+            <h3>핀턱 와이드 슬랙스</h3>
+            <p class="product-meta" data-base="S · 기장 102cm">쿨톤 · S · 기장 102cm</p>
+            <div class="product-buy">
+              <span class="price">₩79,000</span>
+              <button type="button" onclick="handlePlatformShop('핀턱 와이드 슬랙스', '79,000')">구매</button>
+            </div>
+          </article>
+          <article class="product-card" data-cat="acc">
+            <div class="product-photo">
+              <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=300&q=80" alt="이미스 시그니처 로고 볼캡">
+              <span class="badge">인기</span>
+            </div>
+            <p class="brand">이미스</p>
+            <h3>시그니처 로고 볼캡</h3>
+            <p class="product-meta" data-base="둘레 58cm">쿨톤 · 둘레 58cm</p>
+            <div class="product-buy">
+              <span class="price">₩39,000</span>
+              <button type="button" onclick="handlePlatformShop('이미스 볼캡', '39,000')">구매</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="tab-vip" class="hidden">
+        <div class="page-head">
+          <h2>VIP 옷장</h2>
+          <span class="meta">구독 2</span>
+        </div>
+        <div class="creator-row">
+          <button type="button" id="vip-creator-card-grace" class="creator vip-creator-pill is-active" onclick="showCreatorVIPRoom('grace', this)">
+            <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=100&q=80" alt="Grace Kim">
+            <span><strong>Grace Kim</strong><em>구독 중</em></span>
+          </button>
+          <button type="button" id="vip-creator-card-hyemin" class="creator vip-creator-pill" onclick="showCreatorVIPRoom('hyemin', this)">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="hyemin_look">
+            <span><strong>hyemin_look</strong><em>미가입</em></span>
           </button>
         </div>
+        <div id="vip-room-container">
+          <div class="room-line">
+            <p><strong id="vip-room-creator-title">Grace Kim</strong><span class="meta" id="vip-room-creator-desc">168cm · 78kg</span></p>
+            <span class="meta" id="vip-room-membership-status">월 ₩9,900</span>
+          </div>
+          <div class="segment-wrap">
+            <div class="segment">
+              <button type="button" id="btn-vip-mode-wear" class="vip-mode-btn is-active" onclick="toggleVIPTabMode('wear', this)">실착 14</button>
+              <button type="button" id="btn-vip-mode-closet" class="vip-mode-btn" onclick="toggleVIPTabMode('closet', this)">옷장 32</button>
+            </div>
+          </div>
 
-        <!-- Realtime Feed Posts -->
-        <div class="px-4 space-y-4" id="home-feed-posts">
+          <div id="vip-view-wear">
+            <article class="look">
+              <div class="look-top">
+                <h3>가을 세일러 드레스</h3>
+                <span class="meta">어제</span>
+              </div>
+              <div class="photo">
+                <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80" alt="가을 세일러 드레스와 삼바 코디">
+                <button type="button" class="photo-note" onclick="openTagModal('더바넷', '세일러 칼라 미니 드레스', 'FREE · 루즈핏', '총장 82cm · 어깨 39cm')">더바넷 · FREE</button>
+              </div>
+              <p class="caption">하체가 있는 체형에도 실루엣이 정돈되는 A라인입니다. 신발은 아디다스 삼바 245.</p>
+              <div class="inset">
+                <button type="button" class="btn-line" onclick="toggleVIPTabMode('closet', document.getElementById('btn-vip-mode-closet'))">이 착장의 아이템</button>
+              </div>
+            </article>
+            <article class="look">
+              <div class="look-top">
+                <h3>블랙 크롭탑</h3>
+                <span class="meta">3일 전</span>
+              </div>
+              <div class="photo">
+                <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80" alt="블랙 크롭탑 착장">
+                <button type="button" class="photo-note" onclick="openTagModal('마뗑킴', '시그니처 로고 크롭탑', 'OS · 신축성', '총장 42cm · 가슴 38cm')">마뗑킴 · OS</button>
+              </div>
+              <p class="caption">크롭 기장이 부담이면 하이웨이스트 와이드 슬랙스와 맞춥니다. 허리 라인만 남습니다.</p>
+              <div class="inset">
+                <button type="button" class="btn-line" onclick="toggleVIPTabMode('closet', document.getElementById('btn-vip-mode-closet'))">이 착장의 아이템</button>
+              </div>
+            </article>
+          </div>
 
-          <!-- Post 1: hyemin_look (Free Follower View vs VIP Locker) -->
-          <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden post-card" data-height="165" data-weight="52">
-            <!-- Author Bar -->
-            <div class="p-3.5 flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" class="w-9 h-9 rounded-full object-cover">
+          <div id="vip-view-closet" class="hidden">
+            <div class="rail-head">
+              <h3>소장 32</h3>
+              <span class="meta">사이즈 공개</span>
+            </div>
+            <div class="closet-list">
+              <article class="item">
+                <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=150&q=80" alt="더바넷 세일러 미니 드레스">
                 <div>
-                  <div class="flex items-center gap-1">
-                    <span class="font-bold text-xs text-gray-900">hyemin_look</span>
-                    <span class="text-[9px] bg-brand-50 text-brand-600 font-bold px-1.5 rounded">팔로잉</span>
+                  <h3>더바넷 세일러 미니 드레스</h3>
+                  <p class="meta">FREE · 총장 82cm · 어깨 39cm · 공식몰</p>
+                  <div class="item-buy">
+                    <span class="price">₩148,000</span>
+                    <button type="button" onclick="handleCreatorShop('Grace Kim', '더바넷 세일러 드레스', '148,000')">구매</button>
                   </div>
-                  <p class="text-[10px] text-gray-400">165cm · 52kg (골반 있는 체형)</p>
                 </div>
-              </div>
-
-              <!-- Creator Action: Follow vs VIP Closet Button -->
-              <div class="flex items-center gap-1.5">
-                <button onclick="openCreatorClosetPreview('hyemin')" class="text-xs font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 px-3 py-1 rounded-full transition flex items-center gap-1">
-                  <span>🚪 옷장보기</span>
-                  <span class="text-[9px] bg-brand-500 text-white px-1 rounded-full">48</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Media Preview (OOTD Photo / Video) -->
-            <div class="relative bg-gray-100 aspect-[4/5] overflow-hidden">
-              <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover">
-              
-              <!-- Tag Pill: If not VIP, shows blurred/locked hint -->
-              <button onclick="promptVIPUnlock('hyemin')" class="absolute top-1/2 left-1/3 bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-full shadow-lg text-[11px] font-bold text-white flex items-center gap-1.5 hover:scale-105 transition">
-                <span class="text-gold-400">🔒</span>
-                <span>가디건 치수 · VIP 멤버십 전용</span>
-              </button>
-
-              <div class="absolute bottom-3 left-3 bg-black/60 text-white text-[10px] px-2.5 py-1 rounded-full font-medium flex items-center gap-1">
-                <span>📹 실착 영상</span>
-                <span class="text-gray-300">0:15</span>
-              </div>
-
-              <!-- Auto-Translate Pill -->
-              <button onclick="translatePostText(this)" class="absolute top-3 right-3 bg-white/90 backdrop-blur-md text-gray-700 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm hover:bg-white flex items-center gap-1">
-                <span>🌐</span> <span>번역</span>
-              </button>
-            </div>
-
-            <!-- Content & Actions -->
-            <div class="p-3.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <button onclick="toggleLike(this)" class="flex items-center gap-1 text-xs text-gray-600 font-semibold">
-                    <svg class="w-5 h-5 text-gray-400 heart-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
-                    <span class="like-count">1,829</span>
-                  </button>
-                  <button onclick="openCommentModal()" class="flex items-center gap-1 text-xs text-gray-600 font-semibold">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                    <span>42</span>
-                  </button>
-                </div>
-
-                <button onclick="promptVIPUnlock('hyemin')" class="px-3 py-1 bg-gradient-to-r from-gray-900 to-brand-950 text-white rounded-full text-xs font-bold hover:shadow-md transition flex items-center gap-1">
-                  <span>👑 VIP 가입 (월 ₩4,900)</span>
-                </button>
-              </div>
-
-              <p class="text-xs text-gray-800 leading-relaxed font-medium post-caption">
-                성수동 나들이룩 🍂 165cm 기준 밑단 크롭 기장 딱 예쁩니다. 브랜드명과 실측 치수, 구매 링크는 제 VIP 옷장에 100% 올려두었어요!
-              </p>
-            </div>
-          </div>
-
-          <!-- Post 2: grace_fit (Plus-Size Curvy) -->
-          <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden post-card" data-height="168" data-weight="78">
-            <div class="p-3.5 flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=100&q=80" class="w-9 h-9 rounded-full object-cover">
+              </article>
+              <article class="item">
+                <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=150&q=80" alt="아디다스 삼바 클래식 OG">
                 <div>
-                  <div class="flex items-center gap-1">
-                    <span class="font-bold text-xs text-gray-900">grace_fit</span>
-                    <span class="text-[9px] bg-gold-50 text-gold-600 font-bold px-1.5 rounded">VIP 구독중</span>
+                  <h3>아디다스 삼바 클래식 OG</h3>
+                  <p class="meta">245 · 발볼 넓은 240 기준</p>
+                  <div class="item-buy">
+                    <span class="price">₩139,000</span>
+                    <button type="button" onclick="handlePlatformShop('아디다스 삼바 OG', '139,000')">구매</button>
                   </div>
-                  <p class="text-[10px] text-gray-400">168cm · 78kg (77~88 플러스 핏)</p>
                 </div>
-              </div>
-
-              <!-- Unlocked Closet Direct Link -->
-              <button onclick="switchTab('vip')" class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full flex items-center gap-1">
-                <span>🔓 VIP 옷장 열림</span>
-              </button>
-            </div>
-
-            <div class="relative bg-gray-100 aspect-[4/5] overflow-hidden">
-              <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover">
-              <!-- Unlocked Tag Pill -->
-              <button onclick="openTagModal('더바넷 (The Barnnet)', '세일러 칼라 미니 드레스', 'FREE (루즈핏)', '총장 82cm · 어깨 39cm')" class="absolute top-1/2 left-1/3 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full shadow-lg text-[11px] font-bold text-gray-900 flex items-center gap-1.5 hover:scale-105 transition">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>더바넷 드레스 · FREE (언락됨)</span>
-              </button>
-            </div>
-
-            <div class="p-3.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-gray-900">댓글 58개 · 좋아요 2,410개</span>
-                <button onclick="switchTab('vip')" class="text-xs font-bold text-brand-600 bg-brand-50 px-3 py-1 rounded-full">
-                  실제 치수 & 쇼핑몰 링크 ➔
-                </button>
-              </div>
-              <p class="text-xs text-gray-800 leading-relaxed font-medium">
-                78kg 하체 통통 체형도 날씬해 보이는 드레스 핏! 제 VIP 옷장에 상세 허리둘레와 실착 핏 공유해 뒀습니다 ✨
-              </p>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- ==================== TAB 2: SHOPPING (COMMERCE & AI RECOMMENDATIONS) ==================== -->
-            <section id="tab-shop" class="space-y-3.5 pt-3 hidden">
-        <!-- AI Personalized Recommendation Header & Personal Color Sync -->
-        <div class="px-4">
-          <div class="p-4 rounded-3xl bg-gradient-to-br from-gray-950 via-gray-900 to-brand-950 text-white shadow-xl space-y-2.5 border border-gray-800">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold text-brand-400 bg-brand-500/20 px-2.5 py-0.5 rounded-full border border-brand-500/40 flex items-center gap-1">
-                <span>🤖</span> <span>AI 퍼스널 쇼핑 엔진</span>
-              </span>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[10px] text-gray-300">내 톤:</span>
-                <span id="shop-user-tone-badge" onclick="openToneSelectModal()" class="text-[10px] font-extrabold bg-blue-500/30 text-blue-300 border border-blue-400/50 px-2 py-0.5 rounded-full cursor-pointer hover:bg-blue-500/50 transition">
-                  🩵 여름 쿨톤 (변경)
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
-                <span id="shop-greeting-name">일규</span><span>님의 체형(165cm) & 퍼스널컬러 매칭</span>
-              </h3>
-              <p class="text-[10px] text-gray-300 mt-0.5 leading-relaxed">
-                실패 없는 체형 실측 치수 + 얼굴을 화사하게 밝혀주는 찰떡 컬러만 선별합니다.
-              </p>
-            </div>
-
-            <!-- Dual AI Filter Toggles -->
-            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-gray-800/80">
-              <button onclick="togglePersonalColorFilter(this)" id="btn-toggle-tone" class="py-1.5 px-2 rounded-xl bg-blue-500/20 border border-blue-400/50 text-blue-200 text-[10px] font-bold flex items-center justify-center gap-1 transition">
-                <span>🩵</span> <span>퍼스널컬러 필터: <strong id="tone-filter-state">ON</strong></span>
-              </button>
-              <button onclick="toggleWardrobeMatchFilter(this)" id="btn-toggle-match" class="py-1.5 px-2 rounded-xl bg-purple-500/20 border border-purple-400/50 text-purple-200 text-[10px] font-bold flex items-center justify-center gap-1 transition">
-                <span>👔</span> <span>내 옷장 코디 궁합: <strong id="match-filter-state">ON</strong></span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Category Filter -->
-        <div class="px-4 flex gap-1.5 overflow-x-auto hide-scrollbar text-xs">
-          <button class="px-3 py-1.5 rounded-full font-bold bg-gray-900 text-white flex-shrink-0">전체 추천</button>
-          <button class="px-3 py-1.5 rounded-full font-medium bg-gray-100 text-gray-700 flex-shrink-0">상의 (Tops)</button>
-          <button class="px-3 py-1.5 rounded-full font-medium bg-gray-100 text-gray-700 flex-shrink-0">하의 (Bottoms)</button>
-          <button class="px-3 py-1.5 rounded-full font-medium bg-gray-100 text-gray-700 flex-shrink-0">신발 (Shoes)</button>
-          <button class="px-3 py-1.5 rounded-full font-medium bg-gray-100 text-gray-700 flex-shrink-0">모자/악세</button>
-        </div>
-
-        <!-- Commerce Product Grid -->
-        <div class="px-4 grid grid-cols-2 gap-3">
-          <!-- Product 1 -->
-          <div class="bg-white rounded-2xl border border-gray-100 p-3 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="relative aspect-square rounded-xl overflow-hidden bg-gray-50 mb-2">
-                <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=300&q=80" class="w-full h-full object-contain p-2">
-                <span class="absolute top-2 left-2 bg-brand-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">핏 일치 99%</span>
-              </div>
-              <p class="text-[10px] text-gray-400">아디다스 (Adidas)</p>
-              <h4 class="text-xs font-bold text-gray-900 truncate">삼바 클래식 OG 화이트</h4>
-              <p class="text-[10px] text-gray-500 mt-0.5">권장: 240 저스트 핏</p>
-            </div>
-            <div class="mt-2 pt-2 border-t flex items-center justify-between">
-              <span class="text-xs font-bold text-gray-900">₩139,000</span>
-              <button onclick="handlePlatformShop('아디다스 삼바 OG', '139,000')" class="text-[10px] bg-brand-500 text-white font-bold px-2.5 py-1 rounded-full shadow-sm">
-                구매 ➔
-              </button>
-            </div>
-          </div>
-
-          <!-- Product 2 -->
-          <div class="bg-white rounded-2xl border border-gray-100 p-3 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="relative aspect-square rounded-xl overflow-hidden bg-gray-50 mb-2">
-                <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=300&q=80" class="w-full h-full object-contain p-2">
-                <span class="absolute top-2 left-2 bg-brand-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">핏 일치 97%</span>
-              </div>
-              <p class="text-[10px] text-gray-400">더바넷 (The Barnnet)</p>
-              <h4 class="text-xs font-bold text-gray-900 truncate">펀칭 니트 크롭 가디건</h4>
-              <p class="text-[10px] text-gray-500 mt-0.5">권장: S (총장 48cm)</p>
-            </div>
-            <div class="mt-2 pt-2 border-t flex items-center justify-between">
-              <span class="text-xs font-bold text-gray-900">₩128,000</span>
-              <button onclick="handlePlatformShop('더바넷 크롭 가디건', '128,000')" class="text-[10px] bg-brand-500 text-white font-bold px-2.5 py-1 rounded-full shadow-sm">
-                구매 ➔
-              </button>
-            </div>
-          </div>
-
-          <!-- Product 3 -->
-          <div class="bg-white rounded-2xl border border-gray-100 p-3 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="relative aspect-square rounded-xl overflow-hidden bg-gray-50 mb-2">
-                <img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=300&q=80" class="w-full h-full object-contain p-2">
-                <span class="absolute top-2 left-2 bg-brand-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">핏 일치 95%</span>
-              </div>
-              <p class="text-[10px] text-gray-400">무브먼트 (Movement)</p>
-              <h4 class="text-xs font-bold text-gray-900 truncate">핀턱 와이드 슬랙스</h4>
-              <p class="text-[10px] text-gray-500 mt-0.5">권장: S (기장 102cm)</p>
-            </div>
-            <div class="mt-2 pt-2 border-t flex items-center justify-between">
-              <span class="text-xs font-bold text-gray-900">₩79,000</span>
-              <button onclick="handlePlatformShop('핀턱 와이드 슬랙스', '79,000')" class="text-[10px] bg-brand-500 text-white font-bold px-2.5 py-1 rounded-full shadow-sm">
-                구매 ➔
-              </button>
-            </div>
-          </div>
-
-          <!-- Product 4 -->
-          <div class="bg-white rounded-2xl border border-gray-100 p-3 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="relative aspect-square rounded-xl overflow-hidden bg-gray-50 mb-2">
-                <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=300&q=80" class="w-full h-full object-contain p-2">
-                <span class="absolute top-2 left-2 bg-brand-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">인기 소장품</span>
-              </div>
-              <p class="text-[10px] text-gray-400">이미스 (emis)</p>
-              <h4 class="text-xs font-bold text-gray-900 truncate">시그니처 로고 볼캡</h4>
-              <p class="text-[10px] text-gray-500 mt-0.5">둘레 58cm 조절형</p>
-            </div>
-            <div class="mt-2 pt-2 border-t flex items-center justify-between">
-              <span class="text-xs font-bold text-gray-900">₩39,000</span>
-              <button onclick="handlePlatformShop('이미스 볼캡', '39,000')" class="text-[10px] bg-brand-500 text-white font-bold px-2.5 py-1 rounded-full shadow-sm">
-                구매 ➔
-              </button>
+              </article>
+              <article class="item">
+                <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=150&q=80" alt="마뗑킴 시그니처 크롭탑">
+                <div>
+                  <h3>마뗑킴 시그니처 크롭탑</h3>
+                  <p class="meta">OS · 총장 42cm · 무신사</p>
+                  <div class="item-buy">
+                    <span class="price">₩43,000</span>
+                    <button type="button" onclick="handleCreatorShop('Grace Kim', '마뗑킴 크롭탑', '43,000')">구매</button>
+                  </div>
+                </div>
+              </article>
+              <article class="item">
+                <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=150&q=80" alt="르메르 크루아상 범백">
+                <div>
+                  <h3>르메르 크루아상 범백</h3>
+                  <p class="meta">스몰 · 가로 35cm · 파페치</p>
+                  <div class="item-buy">
+                    <span class="price">₩1,250,000</span>
+                    <button type="button" onclick="handleCreatorShop('Grace Kim', '르메르 범백', '1,250,000')">구매</button>
+                  </div>
+                </div>
+              </article>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 3: VIP CLOSET (MY MEMBERSHIPS & UNLOCKED CLOSETS) ==================== -->
-      <section id="tab-vip" class="space-y-4 pt-3 hidden">
-        <!-- Subscribed VIP Creators Carousel -->
-        <div class="px-4">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="font-bold text-gray-900 text-xs flex items-center gap-1.5">
-              <span class="w-1.5 h-3 bg-gold-500 rounded-full"></span>
-              <span>내가 가입한 VIP 크리에이터 (2명)</span>
-            </h3>
-            <span class="text-[10px] text-gold-600 font-bold">월 정기 멤버십</span>
+      <section id="tab-wardrobe" class="hidden">
+        <div class="page-head">
+          <h2>내 옷장</h2>
+        </div>
+        <div class="segment-wrap">
+          <div class="segment">
+            <button type="button" class="w-media-btn is-active" onclick="toggleWardrobeMediaType('wear', this)">실착 18</button>
+            <button type="button" class="w-media-btn" onclick="toggleWardrobeMediaType('closet', this)">소장 24</button>
           </div>
-
-          <div class="flex gap-2.5 overflow-x-auto hide-scrollbar">
-            <!-- VIP Creator 1 (Subscribed: Grace Kim) -->
-            <div onclick="showCreatorVIPRoom('grace', this)" id="vip-creator-card-grace" class="vip-creator-pill active p-3 bg-white border-2 border-gold-400 rounded-2xl shadow-sm flex items-center gap-2.5 flex-shrink-0 cursor-pointer hover:bg-gold-50/20 transition">
-              <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=100&q=80" class="w-10 h-10 rounded-full object-cover ring-2 ring-gold-400">
-              <div>
-                <div class="flex items-center gap-1">
-                  <span class="font-bold text-xs text-gray-900">Grace Kim</span>
-                  <span class="text-[8px] bg-gold-500 text-white font-bold px-1 rounded">VIP</span>
-                </div>
-                <p class="text-[10px] text-gray-500">소장품 32벌 · 100% 언락</p>
-              </div>
+        </div>
+        <div class="canvas">
+          <div class="canvas-head">
+            <h3>오늘의 코디</h3>
+            <span class="meta">밸런스 94</span>
+          </div>
+          <div class="canvas-grid">
+            <div id="c-slot-acc" class="slot">
+              <img class="slot-img" src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=150&q=80" alt="">
+              <p class="slot-label">이미스 볼캡</p>
             </div>
-
-            <!-- VIP Creator 2 (Not Subscribed: hyemin_look) -->
-            <div onclick="showCreatorVIPRoom('hyemin', this)" id="vip-creator-card-hyemin" class="vip-creator-pill p-3 bg-white border border-gray-200 rounded-2xl shadow-sm flex items-center gap-2.5 flex-shrink-0 cursor-pointer hover:bg-gray-50 transition">
-              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" class="w-10 h-10 rounded-full object-cover">
-              <div>
-                <div class="flex items-center gap-1">
-                  <span class="font-bold text-xs text-gray-900">hyemin_look</span>
-                  <span class="text-[8px] bg-gray-200 text-gray-700 font-bold px-1 rounded">미가입</span>
-                </div>
-                <p class="text-[10px] text-brand-600 font-bold">48벌 소장 (블러 잠김)</p>
-              </div>
+            <div id="c-slot-top" class="slot">
+              <img class="slot-img" src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=150&q=80" alt="">
+              <p class="slot-label">더바넷 가디건</p>
+            </div>
+            <div id="c-slot-bottom" class="slot">
+              <img class="slot-img" src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=150&q=80" alt="">
+              <p class="slot-label">와이드 슬랙스</p>
+            </div>
+            <div id="c-slot-shoes" class="slot">
+              <img class="slot-img" src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=150&q=80" alt="">
+              <p class="slot-label">아디다스 삼바</p>
             </div>
           </div>
         </div>
-
-        <!-- VIP Room Display Area -->
-        <div class="px-4 space-y-3" id="vip-room-container">
-
-          <!-- Creator Profile Banner -->
-          <div class="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-4 rounded-3xl text-white shadow-xl space-y-2 border border-gold-500/30">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-gold-500 text-gray-950">VIP UNLOCKED</span>
-                <span class="text-xs font-bold text-white" id="vip-room-creator-title">Grace Kim의 VIP 룸</span>
-              </div>
-              <span class="text-xs text-gold-400 font-bold" id="vip-room-membership-status">월 ₩9,900 구독 중</span>
-            </div>
-            <p class="text-xs text-gray-300" id="vip-room-creator-desc">
-              168cm · 78kg (77~88 플러스 체형). 실착 착장 핏과 32벌 소장 옷장 정보가 100% 열려 있습니다.
-            </p>
-          </div>
-
-          <!-- KEY SEGMENT CONTROL: [📹 실착 피드] vs [🚪 비밀 옷장] -->
-          <div class="bg-gray-100 p-1 rounded-2xl flex items-center text-xs font-bold">
-            <button onclick="toggleVIPTabMode('wear', this)" id="btn-vip-mode-wear" class="vip-mode-btn active flex-1 py-2 rounded-xl bg-white text-gray-900 shadow-sm transition text-center flex items-center justify-center gap-1.5 font-bold">
-              <span>📹</span>
-              <span>실착 피드 (Worn Looks)</span>
-              <span class="text-[10px] bg-brand-50 text-brand-600 px-1.5 py-0.2 rounded-full font-bold">14</span>
-            </button>
-            <button onclick="toggleVIPTabMode('closet', this)" id="btn-vip-mode-closet" class="vip-mode-btn flex-1 py-2 rounded-xl text-gray-500 hover:text-gray-800 transition text-center flex items-center justify-center gap-1.5">
-              <span>🚪</span>
-              <span>비밀 옷장 (Wardrobe)</span>
-              <span class="text-[10px] bg-gray-200 text-gray-700 px-1.5 py-0.2 rounded-full font-bold">32</span>
-            </button>
-          </div>
-
-          <!-- VIEW 1: VIP 실착 피드 (Worn Looks Lookbook) -->
-          <div id="vip-view-wear" class="space-y-4">
-            <!-- Look 1 -->
-            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
-              <div class="p-3 flex items-center justify-between bg-gray-50/50">
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] bg-gold-100 text-gold-800 font-bold px-2 py-0.5 rounded-full">LOOK 01</span>
-                  <span class="text-xs font-bold text-gray-900">가을 세일러 드레스 & 삼바 코디</span>
-                </div>
-                <span class="text-[10px] text-gray-400">어제 업로드</span>
-              </div>
-
-              <div class="relative bg-gray-100 aspect-[4/5] overflow-hidden">
-                <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover">
-                <!-- Unlocked Tag Badge -->
-                <button onclick="openTagModal('더바넷 (The Barnnet)', '세일러 칼라 미니 드레스', 'FREE (루즈핏)', '총장 82cm · 어깨 39cm')" class="absolute top-1/2 left-1/3 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full shadow-lg text-[11px] font-bold text-gray-900 flex items-center gap-1.5 hover:scale-105 transition">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span>더바넷 드레스 · FREE (언락됨)</span>
-                </button>
-                <div class="absolute bottom-3 left-3 bg-black/60 text-white text-[10px] px-2.5 py-1 rounded-full font-medium">
-                  📹 실착 비디오 0:24
-                </div>
-              </div>
-
-              <div class="p-3.5 space-y-2">
-                <p class="text-xs text-gray-800 leading-relaxed font-medium">
-                  78kg 하체 통통 체형도 날씬해 보이는 A라인 드레스예요! 신발은 아디다스 삼바 245 착용했습니다.
-                </p>
-                <div class="pt-2 border-t flex items-center justify-between">
-                  <span class="text-xs font-bold text-gray-900">착용 옷장 아이템 2개</span>
-                  <button onclick="toggleVIPTabMode('closet', document.getElementById('btn-vip-mode-closet'))" class="text-xs font-bold text-brand-600 bg-brand-50 px-3 py-1 rounded-full hover:bg-brand-100 transition flex items-center gap-1">
-                    <span>이 착장 옷장 아이템 보기</span>
-                    <span>➔</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Look 2 -->
-            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
-              <div class="p-3 flex items-center justify-between bg-gray-50/50">
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] bg-gold-100 text-gold-800 font-bold px-2 py-0.5 rounded-full">LOOK 02</span>
-                  <span class="text-xs font-bold text-gray-900">시크 블랙 크롭탑 & 하이웨이스트</span>
-                </div>
-                <span class="text-[10px] text-gray-400">3일 전</span>
-              </div>
-
-              <div class="relative bg-gray-100 aspect-[4/5] overflow-hidden">
-                <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover">
-                <button onclick="openTagModal('마뗑킴 (Matin Kim)', '시그니처 로고 크롭탑', 'OS (신축성 좋음)', '총장 42cm · 가슴 38cm')" class="absolute top-1/2 left-1/3 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full shadow-lg text-[11px] font-bold text-gray-900 flex items-center gap-1.5 hover:scale-105 transition">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span>마뗑킴 크롭탑 · OS (언락됨)</span>
-                </button>
-              </div>
-
-              <div class="p-3.5 space-y-2">
-                <p class="text-xs text-gray-800 leading-relaxed font-medium">
-                  크롭 기장이 부담스러울 땐 하이웨이스트 와이드 슬랙스와 매치하면 허리 라인만 쏙 들어가 보여요!
-                </p>
-                <div class="pt-2 border-t flex items-center justify-between">
-                  <span class="text-xs font-bold text-gray-900">착용 옷장 아이템 1개</span>
-                  <button onclick="toggleVIPTabMode('closet', document.getElementById('btn-vip-mode-closet'))" class="text-xs font-bold text-brand-600 bg-brand-50 px-3 py-1 rounded-full hover:bg-brand-100 transition flex items-center gap-1">
-                    <span>이 착장 옷장 아이템 보기</span>
-                    <span>➔</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- VIEW 2: VIP 비밀 옷장 소장품 (Wardrobe Closet Items) -->
-          <div id="vip-view-closet" class="space-y-3 hidden">
-            <div class="flex items-center justify-between px-1">
-              <h4 class="text-xs font-bold text-gray-900">Grace Kim의 소장 옷장 (32벌 언락)</h4>
-              <span class="text-[10px] text-brand-600 font-bold">브랜드·사이즈 100% 공개</span>
-            </div>
-
-            <!-- Item 1: Unlocked Dress -->
-            <div class="p-3.5 bg-white rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3">
-              <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=150&q=80" class="w-16 h-16 rounded-xl object-contain bg-gray-50 p-1 flex-shrink-0">
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-xs text-gray-900 truncate">더바넷 · 세일러 미니 드레스</span>
-                  <span class="text-[10px] font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">🔓 구매사이즈 FREE</span>
-                </div>
-                <p class="text-[10px] text-gray-500 mt-0.5">총장 82cm · 어깨 39cm · 가슴둘레 96cm</p>
-                <div class="mt-2 flex items-center justify-between">
-                  <span class="text-xs font-bold text-gray-900">₩148,000</span>
-                  <button onclick="handleCreatorShop('Grace Kim', '더바넷 세일러 드레스', '148,000')" class="text-[11px] bg-brand-500 hover:bg-brand-600 text-white font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
-                    <span>공식몰 바로구매</span> <span>➔</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Item 2: Unlocked Shoes -->
-            <div class="p-3.5 bg-white rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3">
-              <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=150&q=80" class="w-16 h-16 rounded-xl object-contain bg-gray-50 p-1 flex-shrink-0">
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-xs text-gray-900 truncate">아디다스 · 삼바 클래식 OG</span>
-                  <span class="text-[10px] font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">🔓 실착사이즈 245</span>
-                </div>
-                <p class="text-[10px] text-gray-500 mt-0.5">발볼 넓은 240 기준 반업 245 저스트 핏</p>
-                <div class="mt-2 flex items-center justify-between">
-                  <span class="text-xs font-bold text-gray-900">₩139,000</span>
-                  <button onclick="handlePlatformShop('아디다스 삼바 OG', '139,000')" class="text-[11px] bg-brand-500 hover:bg-brand-600 text-white font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
-                    <span>공식몰 바로구매</span> <span>➔</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Item 3: Unlocked Top -->
-            <div class="p-3.5 bg-white rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3">
-              <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=150&q=80" class="w-16 h-16 rounded-xl object-contain bg-gray-50 p-1 flex-shrink-0">
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-xs text-gray-900 truncate">마뗑킴 · 시그니처 크롭탑</span>
-                  <span class="text-[10px] font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">🔓 구매사이즈 OS</span>
-                </div>
-                <p class="text-[10px] text-gray-500 mt-0.5">총장 42cm · 가슴둘레 76~88cm (스판)</p>
-                <div class="mt-2 flex items-center justify-between">
-                  <span class="text-xs font-bold text-gray-900">₩43,000</span>
-                  <button onclick="handleCreatorShop('Grace Kim', '마뗑킴 크롭탑', '43,000')" class="text-[11px] bg-brand-500 hover:bg-brand-600 text-white font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
-                    <span>무신사 바로구매</span> <span>➔</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Item 4: Unlocked Bag -->
-            <div class="p-3.5 bg-white rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3">
-              <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=150&q=80" class="w-16 h-16 rounded-xl object-contain bg-gray-50 p-1 flex-shrink-0">
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-xs text-gray-900 truncate">르메르 · 크루아상 범백</span>
-                  <span class="text-[10px] font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">🔓 스몰 (다크초코)</span>
-                </div>
-                <p class="text-[10px] text-gray-500 mt-0.5">가로 35cm · 숄더 및 크로스 연출</p>
-                <div class="mt-2 flex items-center justify-between">
-                  <span class="text-xs font-bold text-gray-900">₩1,250,000</span>
-                  <button onclick="handleCreatorShop('Grace Kim', '르메르 범백', '1,250,000')" class="text-[11px] bg-brand-500 hover:bg-brand-600 text-white font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
-                    <span>파페치 바로구매</span> <span>➔</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
+        <div class="add-wrap">
+          <button type="button" class="btn-solid" onclick="openAddWardrobeModal()">옷 추가</button>
         </div>
+
+        <div class="rail-block">
+          <div class="rail-head"><h3>모자</h3><span class="meta">4</span></div>
+          <div class="rail">
+            <div class="piece is-selected" data-slot="acc" data-name="이미스 볼캡" onclick="selectCanvasSlot('acc', '이미스 볼캡', 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=300&q=80')">
+              <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=200&q=80" alt="이미스 자수 로고 볼캡">
+              <p class="piece-brand">이미스</p>
+              <p class="piece-name">자수 로고 볼캡</p>
+              <p class="piece-size">FREE</p>
+            </div>
+            <div class="piece" data-slot="acc" data-name="나이키 볼캡" onclick="selectCanvasSlot('acc', '나이키 볼캡', 'https://images.unsplash.com/photo-1575428652377-a2d80e2277fc?auto=format&fit=crop&w=300&q=80')">
+              <img src="https://images.unsplash.com/photo-1575428652377-a2d80e2277fc?auto=format&fit=crop&w=200&q=80" alt="나이키 레거시91 캡">
+              <p class="piece-brand">나이키</p>
+              <p class="piece-name">레거시91 캡</p>
+              <p class="piece-size">FREE</p>
+            </div>
+          </div>
+        </div>
+        <div class="rail-block">
+          <div class="rail-head"><h3>상의</h3><span class="meta">8</span></div>
+          <div class="rail">
+            <div class="piece is-selected" data-slot="top" data-name="더바넷 가디건" onclick="selectCanvasSlot('top', '더바넷 가디건', 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=300&q=80')">
+              <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=200&q=80" alt="더바넷 크롭 가디건">
+              <p class="piece-brand">더바넷</p>
+              <p class="piece-name">크롭 가디건</p>
+              <p class="piece-size">총장 48</p>
+            </div>
+            <div class="piece" data-slot="top" data-name="자라 셔츠" onclick="selectCanvasSlot('top', '자라 셔츠', 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=300&q=80')">
+              <img src="https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=200&q=80" alt="자라 오버핏 셔츠">
+              <p class="piece-brand">자라</p>
+              <p class="piece-name">오버핏 셔츠</p>
+              <p class="piece-size">총장 71</p>
+            </div>
+            <div class="piece" data-slot="top" data-name="시에 블라우스" onclick="selectCanvasSlot('top', '시에 블라우스', 'https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=300&q=80')">
+              <img src="https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=200&q=80" alt="시에 실크 블라우스">
+              <p class="piece-brand">시에</p>
+              <p class="piece-name">실크 블라우스</p>
+              <p class="piece-size">총장 58</p>
+            </div>
+          </div>
+        </div>
+        <div class="rail-block">
+          <div class="rail-head"><h3>하의</h3><span class="meta">6</span></div>
+          <div class="rail">
+            <div class="piece is-selected" data-slot="bottom" data-name="와이드 슬랙스" onclick="selectCanvasSlot('bottom', '와이드 슬랙스', 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=300&q=80')">
+              <img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=200&q=80" alt="무브먼트 와이드 슬랙스">
+              <p class="piece-brand">무브먼트</p>
+              <p class="piece-name">와이드 슬랙스</p>
+              <p class="piece-size">기장 102</p>
+            </div>
+            <div class="piece" data-slot="bottom" data-name="세미 데님" onclick="selectCanvasSlot('bottom', '세미 데님', 'https://images.unsplash.com/photo-1582418702059-97ebafb35d09?auto=format&fit=crop&w=300&q=80')">
+              <img src="https://images.unsplash.com/photo-1582418702059-97ebafb35d09?auto=format&fit=crop&w=200&q=80" alt="시에 부츠컷 데님">
+              <p class="piece-brand">시에</p>
+              <p class="piece-name">부츠컷 데님</p>
+              <p class="piece-size">기장 98</p>
+            </div>
+          </div>
+        </div>
+        <div class="rail-block">
+          <div class="rail-head"><h3>신발</h3><span class="meta">4</span></div>
+          <div class="rail">
+            <div class="piece is-selected" data-slot="shoes" data-name="아디다스 삼바" onclick="selectCanvasSlot('shoes', '아디다스 삼바', 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=300&q=80')">
+              <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=200&q=80" alt="아디다스 삼바 OG 화이트">
+              <p class="piece-brand">아디다스</p>
+              <p class="piece-name">삼바 OG 화이트</p>
+              <p class="piece-size">240</p>
+            </div>
+            <div class="piece" data-slot="shoes" data-name="레더 로퍼" onclick="selectCanvasSlot('shoes', '레더 로퍼', 'https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&w=300&q=80')">
+              <img src="https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&w=200&q=80" alt="마뗑킴 클래식 로퍼">
+              <p class="piece-brand">마뗑킴</p>
+              <p class="piece-name">클래식 로퍼</p>
+              <p class="piece-size">240</p>
+            </div>
+          </div>
+        </div>
+        <div class="rail-block">
+          <div class="rail-head"><h3>가방</h3><span class="meta">5</span></div>
+          <div class="rail">
+            <div class="piece" data-slot="acc" data-name="르메르 범백" onclick="selectCanvasSlot('acc', '르메르 범백', 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=300&q=80')">
+              <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=200&q=80" alt="르메르 크루아상 범백">
+              <p class="piece-brand">르메르</p>
+              <p class="piece-name">크루아상 범백</p>
+              <p class="piece-size">스몰</p>
+            </div>
+          </div>
+        </div>
+        <div class="wardrobe-end"></div>
       </section>
-
-      <!-- ==================== TAB 4: MY WARDROBE (모자 ➔ 상의 ➔ 하의 ➔ 신발 ➔ 악세서리 가로 스크롤) ==================== -->
-      <section id="tab-wardrobe" class="space-y-4 pt-3 hidden">
-        <!-- Media Type Selector (실착 영상/사진 vs 옷장 360도 영상/사진) -->
-        <div class="px-4">
-          <div class="bg-gray-100 p-1 rounded-2xl flex items-center text-xs font-bold">
-            <button onclick="toggleWardrobeMediaType('wear', this)" class="w-media-btn active flex-1 py-1.5 rounded-xl bg-white text-gray-900 shadow-sm transition text-center">
-              📹 실착 착장 영상·사진 (18)
-            </button>
-            <button onclick="toggleWardrobeMediaType('closet', this)" class="w-media-btn flex-1 py-1.5 rounded-xl text-gray-500 hover:text-gray-800 transition text-center">
-              👔 옷장 360° 소장품 (24)
-            </button>
-          </div>
-        </div>
-
-        <!-- 4-Slot Canvas Preview -->
-        <div class="px-4">
-          <div class="p-3.5 rounded-3xl bg-white border border-gray-100 shadow-sm space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-xs text-gray-900">오늘의 4단 풀 코디 캔버스</span>
-              <span class="text-[10px] font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">밸런스 94점</span>
-            </div>
-            <div class="grid grid-cols-4 gap-1.5 bg-gray-50 p-2 rounded-2xl border border-dashed border-gray-200 text-center">
-              <!-- Slot 1: Cap -->
-              <div id="c-slot-acc" class="bg-white p-1 rounded-xl shadow-xs">
-                <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=150&q=80" class="w-full aspect-square object-contain">
-                <p class="text-[9px] font-bold text-gray-800 truncate mt-1">이미스 볼캡</p>
-              </div>
-              <!-- Slot 2: Top -->
-              <div id="c-slot-top" class="bg-white p-1 rounded-xl shadow-xs">
-                <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=150&q=80" class="w-full aspect-square object-contain">
-                <p class="text-[9px] font-bold text-gray-800 truncate mt-1">더바넷 가디건</p>
-              </div>
-              <!-- Slot 3: Bottom -->
-              <div id="c-slot-bottom" class="bg-white p-1 rounded-xl shadow-xs">
-                <img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=150&q=80" class="w-full aspect-square object-contain">
-                <p class="text-[9px] font-bold text-gray-800 truncate mt-1">와이드 슬랙스</p>
-              </div>
-              <!-- Slot 4: Shoes -->
-              <div id="c-slot-shoes" class="bg-white p-1 rounded-xl shadow-xs">
-                <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=150&q=80" class="w-full aspect-square object-contain">
-                <p class="text-[9px] font-bold text-gray-800 truncate mt-1">아디다스 삼바</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Add Clothes Button Banner -->
-        <div class="px-4">
-          <button onclick="openAddWardrobeModal()" class="w-full py-2.5 bg-brand-50 hover:bg-brand-100 text-brand-600 rounded-2xl text-xs font-bold border border-brand-200 transition flex items-center justify-center gap-1.5">
-            <span>+</span> <span>쇼핑몰 모델명 검색해서 내 옷장에 사진 담기</span>
-          </button>
-        </div>
-
-        <!-- VERTICAL HIERARCHY WITH HORIZONTAL SCROLL FOR EACH CATEGORY -->
-        <div class="space-y-4">
-
-          <!-- 1. CAPS & HATS (모자) -->
-          <div class="space-y-2">
-            <div class="px-4 flex items-center justify-between">
-              <h4 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-                <span>🧢</span> <span>1. 모자 (Caps & Hats)</span>
-              </h4>
-              <span class="text-[10px] text-gray-400">4개 소장</span>
-            </div>
-            <div class="flex gap-2.5 overflow-x-auto hide-scrollbar px-4 pb-1">
-              <!-- Cap 1 -->
-              <div onclick="selectCanvasSlot('acc', '이미스 볼캡', 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=300&q=80')" class="w-28 flex-shrink-0 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm cursor-pointer hover:border-brand-500">
-                <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=200&q=80" class="w-full aspect-square object-contain mb-1">
-                <p class="text-[10px] font-bold text-gray-900 truncate">이미스 (emis)</p>
-                <p class="text-[9px] text-gray-500 truncate">자수 로고 볼캡</p>
-                <span class="text-[8px] bg-gray-100 text-gray-600 px-1 rounded">FREE</span>
-              </div>
-              <!-- Cap 2 -->
-              <div onclick="selectCanvasSlot('acc', '나이키 볼캡', 'https://images.unsplash.com/photo-1575428652377-a2d80e2277fc?auto=format&fit=crop&w=300&q=80')" class="w-28 flex-shrink-0 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm cursor-pointer hover:border-brand-500">
-                <img src="https://images.unsplash.com/photo-1575428652377-a2d80e2277fc?auto=format&fit=crop&w=200&q=80" class="w-full aspect-square object-contain mb-1">
-                <p class="text-[10px] font-bold text-gray-900 truncate">나이키 (Nike)</p>
-                <p class="text-[9px] text-gray-500 truncate">레거시91 캡</p>
-                <span class="text-[8px] bg-gray-100 text-gray-600 px-1 rounded">FREE</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2. TOPS (상의) -->
-          <div class="space-y-2">
-            <div class="px-4 flex items-center justify-between">
-              <h4 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-                <span>👚</span> <span>2. 상의 (Tops)</span>
-              </h4>
-              <span class="text-[10px] text-gray-400">8개 소장</span>
-            </div>
-            <div class="flex gap-2.5 overflow-x-auto hide-scrollbar px-4 pb-1">
-              <!-- Top 1 -->
-              <div onclick="selectCanvasSlot('top', '더바넷 가디건', 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=300&q=80')" class="w-28 flex-shrink-0 bg-white p-2 rounded-2xl border border-brand-500 shadow-sm cursor-pointer">
-                <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=200&q=80" class="w-full aspect-square object-contain mb-1">
-                <p class="text-[10px] font-bold text-gray-900 truncate">더바넷</p>
-                <p class="text-[9px] text-gray-500 truncate">크롭 가디건</p>
-                <span class="text-[8px] bg-brand-50 text-brand-600 font-bold px-1 rounded">총장 48</span>
-              </div>
-              <!-- Top 2 -->
-              <div onclick="selectCanvasSlot('top', '자라 셔츠', 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=300&q=80')" class="w-28 flex-shrink-0 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm cursor-pointer hover:border-brand-500">
-                <img src="https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=200&q=80" class="w-full aspect-square object-contain mb-1">
-                <p class="text-[10px] font-bold text-gray-900 truncate">자라 (ZARA)</p>
-                <p class="text-[9px] text-gray-500 truncate">오버핏 셔츠</p>
-                <span class="text-[8px] bg-gray-100 text-gray-600 px-1 rounded">총장 71</span>
-              </div>
-              <!-- Top 3 -->
-              <div onclick="selectCanvasSlot('top', '시에 블라우스', 'https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=300&q=80')" class="w-28 flex-shrink-0 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm cursor-pointer hover:border-brand-500">
-                <img src="https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=200&q=80" class="w-full aspect-square object-contain mb-1">
-                <p class="text-[10px] font-bold text-gray-900 truncate">시에 (SIE)</p>
-                <p class="text-[9px] text-gray-500 truncate">실크 블라우스</p>
-                <span class="text-[8px] bg-gray-100 text-gray-600 px-1 rounded">총장 58</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. BOTTOMS (하의) -->
-          <div class="space-y-2">
-            <div class="px-4 flex items-center justify-between">
-              <h4 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-                <span>👖</span> <span>3. 하의 (Bottoms)</span>
-              </h4>
-              <span class="text-[10px] text-gray-400">6개 소장</span>
-            </div>
-            <div class="flex gap-2.5 overflow-x-auto hide-scrollbar px-4 pb-1">
-              <!-- Bottom 1 -->
-              <div onclick="selectCanvasSlot('bottom', '와이드 슬랙스', 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=300&q=80')" class="w-28 flex-shrink-0 bg-white p-2 rounded-2xl border border-brand-500 shadow-sm cursor-pointer">
-                <img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=200&q=80" class="w-full aspect-square object-contain mb-1">
-                <p class="text-[10px] font-bold text-gray-900 truncate">무브먼트</p>
-                <p class="text-[9px] text-gray-500 truncate">와이드 슬랙스</p>
-                <span class="text-[8px] bg-brand-50 text-brand-600 font-bold px-1 rounded">기장 102</span>
-              </div>
-              <!-- Bottom 2 -->
-              <div onclick="selectCanvasSlot('bottom', '세미 데님', 'https://images.unsplash.com/photo-1582418702059-97ebafb35d09?auto=format&fit=crop&w=300&q=80')" class="w-28 flex-shrink-0 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm cursor-pointer hover:border-brand-500">
-                <img src="https://images.unsplash.com/photo-1582418702059-97ebafb35d09?auto=format&fit=crop&w=200&q=80" class="w-full aspect-square object-contain mb-1">
-                <p class="text-[10px] font-bold text-gray-900 truncate">시에 (SIE)</p>
-                <p class="text-[9px] text-gray-500 truncate">부츠컷 데님</p>
-                <span class="text-[8px] bg-gray-100 text-gray-600 px-1 rounded">기장 98</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 4. SHOES (신발) -->
-          <div class="space-y-2">
-            <div class="px-4 flex items-center justify-between">
-              <h4 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-                <span>👟</span> <span>4. 신발 (Shoes)</span>
-              </h4>
-              <span class="text-[10px] text-gray-400">4켤레 소장</span>
-            </div>
-            <div class="flex gap-2.5 overflow-x-auto hide-scrollbar px-4 pb-1">
-              <!-- Shoe 1 -->
-              <div onclick="selectCanvasSlot('shoes', '아디다스 삼바', 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=300&q=80')" class="w-28 flex-shrink-0 bg-white p-2 rounded-2xl border border-brand-500 shadow-sm cursor-pointer">
-                <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=200&q=80" class="w-full aspect-square object-contain mb-1">
-                <p class="text-[10px] font-bold text-gray-900 truncate">아디다스</p>
-                <p class="text-[9px] text-gray-500 truncate">삼바 OG 화이트</p>
-                <span class="text-[8px] bg-brand-50 text-brand-600 font-bold px-1 rounded">240</span>
-              </div>
-              <!-- Shoe 2 -->
-              <div onclick="selectCanvasSlot('shoes', '레더 로퍼', 'https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&w=300&q=80')" class="w-28 flex-shrink-0 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm cursor-pointer hover:border-brand-500">
-                <img src="https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&w=200&q=80" class="w-full aspect-square object-contain mb-1">
-                <p class="text-[10px] font-bold text-gray-900 truncate">마뗑킴</p>
-                <p class="text-[9px] text-gray-500 truncate">클래식 로퍼</p>
-                <span class="text-[8px] bg-gray-100 text-gray-600 px-1 rounded">240</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 5. ACCESSORIES & BAGS (맨 밑 악세서리) -->
-          <div class="space-y-2">
-            <div class="px-4 flex items-center justify-between">
-              <h4 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-                <span>👜</span> <span>5. 악세서리 & 가방 (Accessories)</span>
-              </h4>
-              <span class="text-[10px] text-gray-400">5개 소장</span>
-            </div>
-            <div class="flex gap-2.5 overflow-x-auto hide-scrollbar px-4 pb-1">
-              <!-- Acc 1 -->
-              <div onclick="selectCanvasSlot('acc', '르메르 범백', 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=300&q=80')" class="w-28 flex-shrink-0 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm cursor-pointer hover:border-brand-500">
-                <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=200&q=80" class="w-full aspect-square object-contain mb-1">
-                <p class="text-[10px] font-bold text-gray-900 truncate">르메르</p>
-                <p class="text-[9px] text-gray-500 truncate">크루아상 범백</p>
-                <span class="text-[8px] bg-gray-100 text-gray-600 px-1 rounded">스몰</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
     </main>
 
-    <!-- ==================== FIXED 4-TAB BOTTOM NAVIGATION BAR ==================== -->
-    <nav class="fixed bottom-0 left-0 right-0 max-w-[420px] mx-auto bg-white/95 backdrop-blur-lg border-t border-gray-200 shadow-[0_-5px_25px_rgba(0,0,0,0.12)] px-3 py-2 z-50 flex items-center justify-around">
-      <!-- Nav 1: Home -->
-      <button onclick="switchTab('home')" class="nav-btn flex flex-col items-center gap-1 text-brand-500 font-bold" data-tab="home">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-        <span class="text-[10px]">홈</span>
+    <nav class="tabbar" aria-label="주요 메뉴">
+      <button type="button" class="nav-btn is-active" data-tab="home" aria-current="page" onclick="switchTab('home')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+        <span>홈</span>
       </button>
-
-      <!-- Nav 2: Shopping (New) -->
-      <button onclick="switchTab('shop')" class="nav-btn flex flex-col items-center gap-1 text-gray-400 font-medium" data-tab="shop">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
-        <span class="text-[10px]">쇼핑</span>
+      <button type="button" class="nav-btn" data-tab="shop" onclick="switchTab('shop')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+        <span>쇼핑</span>
       </button>
-
-      <!-- Nav 3: VIP Closet -->
-      <button onclick="switchTab('vip')" class="nav-btn flex flex-col items-center gap-1 text-gray-400 font-medium" data-tab="vip">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-        <span class="text-[10px]">VIP옷장</span>
+      <button type="button" class="nav-btn" data-tab="vip" onclick="switchTab('vip')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+        <span>VIP옷장</span>
       </button>
-
-      <!-- Nav 4: My Wardrobe (Replaced MyPage in Nav) -->
-      <button onclick="switchTab('wardrobe')" class="nav-btn flex flex-col items-center gap-1 text-gray-400 font-medium" data-tab="wardrobe">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-        <span class="text-[10px]">내 옷장</span>
+      <button type="button" class="nav-btn" data-tab="wardrobe" onclick="switchTab('wardrobe')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+        <span>내 옷장</span>
       </button>
     </nav>
-  </div>
 
-  <!-- ==================== MODALS & SHEETS ==================== -->
-
-  <!-- 1. VIP Closet Teaser & Unlock Modal (For Non-Members: Blurs Closet & Teases Count) -->
-  <div id="modal-vip-teaser" class="fixed inset-0 bg-black/75 z-50 hidden flex items-end justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] flex flex-col shadow-2xl relative">
-      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto"></div>
-      
-      <div class="flex items-center justify-between border-b pb-2 flex-shrink-0">
-        <div class="flex items-center gap-2">
-          <img id="teaser-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" class="w-10 h-10 rounded-full object-cover">
-          <div>
-            <h3 class="text-sm font-bold text-gray-900" id="teaser-name">hyemin_look의 옷장</h3>
-            <p class="text-[11px] text-gray-500">165cm · 52kg · 골반 핏 큐레이션</p>
-          </div>
-        </div>
-        <button onclick="closeModal('modal-vip-teaser')" class="text-gray-400 hover:text-gray-600 text-lg font-bold">&times;</button>
-      </div>
-
-      <!-- Closet Count Teaser Cards -->
-      <div class="p-3 bg-brand-50/50 rounded-2xl border border-brand-200 text-xs">
-        <div class="flex items-center justify-between font-bold text-gray-900">
-          <span>총 소장 아이템</span>
-          <span class="text-brand-600 text-sm">48벌</span>
-        </div>
-        <div class="grid grid-cols-4 gap-1.5 text-center mt-2 text-[10px] text-gray-600">
-          <div class="bg-white p-1.5 rounded-lg border">모자 <strong>6개</strong></div>
-          <div class="bg-white p-1.5 rounded-lg border">상의 <strong>18벌</strong></div>
-          <div class="bg-white p-1.5 rounded-lg border">하의 <strong>14벌</strong></div>
-          <div class="bg-white p-1.5 rounded-lg border">신발 <strong>10켤레</strong></div>
-        </div>
-      </div>
-
-      <!-- Blurred Closet Grid -->
-      <div class="relative overflow-hidden rounded-2xl border border-gray-200 p-2">
-        <div class="grid grid-cols-3 gap-2 filter blur-sm pointer-events-none select-none opacity-60">
-          <div class="bg-gray-100 aspect-square rounded-xl p-2"><img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-contain"></div>
-          <div class="bg-gray-100 aspect-square rounded-xl p-2"><img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-contain"></div>
-          <div class="bg-gray-100 aspect-square rounded-xl p-2"><img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-contain"></div>
-        </div>
-
-        <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center bg-black/40 backdrop-blur-xs text-white">
-          <span class="text-2xl mb-1">🔒</span>
-          <p class="font-bold text-xs">VIP 멤버십 회원 전용</p>
-          <p class="text-[10px] text-gray-200 mt-0.5">실제 브랜드명, 구매 사이즈(M/L), cm 실측표 잠금</p>
-        </div>
-      </div>
-
-      <!-- Creator Defined Membership Price -->
-      <div class="pt-2 border-t flex-shrink-0 space-y-2">
-        <div class="flex items-center justify-between text-xs px-1">
-          <span class="text-gray-500">크리에이터 책정 구독료</span>
-          <span class="font-bold text-gray-900 text-sm">월 ₩4,900 / 월</span>
-        </div>
-        <button onclick="subscribeVIP('hyemin')" class="w-full py-3.5 bg-gradient-to-r from-brand-500 to-brand-600 text-white rounded-2xl text-xs font-bold shadow-lg shadow-brand-500/30 transition flex items-center justify-center gap-1.5 active:scale-95">
-          <span>👑 월 ₩4,900에 VIP 멤버십 시작하기 (옷장 100% 열기)</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2. Live Fitting Streaming Modal -->
-  <div id="modal-live" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-0 sm:p-4">
-    <div class="bg-gray-900 w-full max-w-[420px] h-[92vh] sm:rounded-3xl overflow-hidden flex flex-col relative text-white">
-      <div class="absolute top-4 left-4 right-4 z-20 flex items-center justify-between">
-        <div class="flex items-center gap-2 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full">
-          <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
-          <span class="text-xs font-bold text-white">hyemin_look LIVE</span>
-          <span class="text-[10px] text-gray-300">👥 1,429명 시청 중</span>
-        </div>
-        <button onclick="closeModal('modal-live')" class="w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center font-bold text-lg">&times;</button>
-      </div>
-
-      <div class="flex-1 relative bg-black flex items-center justify-center">
-        <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover opacity-90">
-        <div class="absolute bottom-16 left-4 right-4 space-y-2">
-          <div class="bg-black/60 backdrop-blur-md p-3 rounded-2xl border border-white/10 text-xs">
-            <span class="text-[10px] text-brand-400 font-bold block mb-0.5">현재 착용 중인 아이템</span>
-            <p class="font-bold">더바넷 펀칭 니트 크롭 가디건 (아이보리 · S)</p>
-            <p class="text-[10px] text-gray-300">165cm 기준 골반선 떨어지는 핏 실시간 설명 중!</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="p-3 bg-gray-900 border-t border-gray-800 flex gap-2">
-        <input type="text" class="flex-1 text-xs p-2.5 rounded-xl bg-gray-800 border border-gray-700 text-white placeholder-gray-400 focus:outline-none" placeholder="실시간 질문 남기기 (예: 팔길이 어때요?)">
-        <button onclick="showToast('댓글이 전송되었습니다')" class="px-4 py-2 bg-brand-500 rounded-xl text-xs font-bold">전송</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3. My Page & Creator Studio Sheet Modal -->
-  <div id="modal-mypage" class="fixed inset-0 bg-black/75 z-50 hidden flex items-end justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto hide-scrollbar shadow-2xl">
-      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto"></div>
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-bold text-sm text-gray-900">내 프로필 & 크리에이터 스튜디오</h3>
-        <button onclick="closeModal('modal-mypage')" class="text-gray-400 hover:text-gray-600 text-lg font-bold">&times;</button>
-      </div>
-
-      <!-- Profile Header -->
-      <div class="flex items-center gap-3">
-        <div class="w-14 h-14 rounded-full bg-brand-500 text-white font-bold text-xl flex items-center justify-center shadow-md">P</div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <h3 class="font-bold text-sm text-gray-900">파프리카 (일규 님)</h3>
-            <span class="text-[9px] bg-brand-500 text-white font-bold px-1.5 py-0.5 rounded-full">CREATOR</span>
-          </div>
-          <p class="text-xs text-gray-500 mt-0.5">165cm · 53kg · 페미닌 캐주얼</p>
-          <div class="flex items-center gap-3 mt-1.5 text-xs text-gray-600 font-medium">
-            <span>팔로워 <strong class="text-gray-900">12.4K</strong></span>
-            <span>내 VIP구독자 <strong class="text-brand-600">388명</strong></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Revenue Studio -->
-      <div class="bg-gradient-to-br from-gray-900 via-gray-800 to-brand-950 p-4 rounded-3xl text-white shadow-xl space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-brand-400">이번 달 총 발생 수익</span>
-          <span class="text-[10px] text-gray-400">11월 정산</span>
-        </div>
-        <h2 class="text-2xl font-bold font-serif tracking-tight text-white">₩ 3,850,000</h2>
-        <div class="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-gray-700">
-          <div class="bg-white/5 p-2 rounded-xl">
-            <p class="text-gray-400 text-[9px]">VIP 멤버십 구독료 (75%)</p>
-            <p class="font-bold text-white mt-0.5">₩ 2,870,000</p>
-          </div>
-          <div class="bg-white/5 p-2 rounded-xl">
-            <p class="text-gray-400 text-[9px]">쇼핑몰 제휴 수수료 (50%)</p>
-            <p class="font-bold text-white mt-0.5">₩ 980,000</p>
-          </div>
-        </div>
-        <button onclick="showToast('정산 계좌로 출금 신청되었습니다 (익일 입금)')" class="w-full py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold shadow-md transition">
-          정산금 계좌로 출금하기
-        </button>
-      </div>
-
-      <!-- Membership Pricing Settings -->
-      <div class="p-3.5 bg-gray-50 rounded-2xl border space-y-2 text-xs">
-        <span class="font-bold text-gray-900 block">내 VIP 옷장 멤버십 월 구독료 설정</span>
-        <div class="flex gap-2">
-          <button class="flex-1 py-1.5 rounded-lg border bg-white font-bold text-gray-700">월 ₩2,900</button>
-          <button class="flex-1 py-1.5 rounded-lg border-2 border-brand-500 bg-brand-50 text-brand-600 font-bold">월 ₩4,900</button>
-          <button class="flex-1 py-1.5 rounded-lg border bg-white font-bold text-gray-700">월 ₩9,900</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. Onboarding / Country Setting Modal -->
-  <div id="modal-onboarding" class="fixed inset-0 bg-black/75 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 flex flex-col max-h-[88vh] shadow-2xl relative">
-      <button onclick="closeModal('modal-onboarding')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl font-bold p-1 z-20">&times;</button>
-      <div class="text-center space-y-0.5 pb-2 border-b border-gray-100 flex-shrink-0">
-        <h2 class="font-serif font-bold text-xl tracking-wider text-gray-900">KLOSET</h2>
-        <h3 class="text-sm font-bold text-gray-900">국가 및 언어 환경설정</h3>
-      </div>
-      <div class="flex-1 overflow-y-auto hide-scrollbar py-3 space-y-4">
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="selectCountry('KR')" class="p-2.5 rounded-xl border-2 border-brand-500 bg-brand-50/50 text-left flex items-center gap-2">
-            <span class="text-lg">🇰🇷</span>
-            <div><p class="text-xs font-bold text-gray-900">대한민국</p><p class="text-[9px] text-gray-500">KRW (cm)</p></div>
-          </button>
-          <button onclick="selectCountry('US')" class="p-2.5 rounded-xl border border-gray-200 bg-white text-left flex items-center gap-2">
-            <span class="text-lg">🇺🇸</span>
-            <div><p class="text-xs font-bold text-gray-900">United States</p><p class="text-[9px] text-gray-500">USD (inch)</p></div>
-          </button>
-          <button onclick="selectCountry('CN')" class="p-2.5 rounded-xl border border-gray-200 bg-white text-left flex items-center gap-2">
-            <span class="text-lg">🇨🇳</span>
-            <div><p class="text-xs font-bold text-gray-900">China</p><p class="text-[9px] text-gray-500">CNY (¥)</p></div>
-          </button>
-          <button onclick="selectCountry('JP')" class="p-2.5 rounded-xl border border-gray-200 bg-white text-left flex items-center gap-2">
-            <span class="text-lg">🇯🇵</span>
-            <div><p class="text-xs font-bold text-gray-900">Japan</p><p class="text-[9px] text-gray-500">JPY (¥)</p></div>
-          </button>
-        </div>
-      </div>
-      <div class="pt-2 border-t flex-shrink-0">
-        <button onclick="closeModal('modal-onboarding'); showToast('설정이 적용되었습니다')" class="w-full py-3.5 bg-brand-500 text-white rounded-2xl text-xs font-bold shadow-md">
-          적용하고 닫기
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5. Add Wardrobe by Search Modal -->
-    <!-- 5. Add Wardrobe Item Modal (Direct Photo Upload & Search) -->
-  <div id="modal-add-wardrobe" class="fixed inset-0 bg-black/75 z-50 hidden flex items-end justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] flex flex-col shadow-2xl relative">
-      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto"></div>
-      
-      <div class="flex items-center justify-between border-b pb-2 flex-shrink-0">
-        <div>
-          <h3 class="text-base font-bold text-gray-900">내 옷장에 옷 등록하기</h3>
-          <p class="text-[11px] text-gray-500">내 옷을 직접 촬영하거나 공식 사진을 담아보세요</p>
-        </div>
-        <button onclick="closeModal('modal-add-wardrobe')" class="text-gray-400 hover:text-gray-600 text-lg font-bold">&times;</button>
-      </div>
-
-      <!-- Mode Switch: Direct Photo vs Model Search -->
-      <div class="flex bg-gray-100 p-1 rounded-2xl text-xs font-bold flex-shrink-0">
-        <button onclick="switchAddMode('photo', this)" class="add-mode-btn active flex-1 py-1.5 rounded-xl bg-white text-gray-900 shadow-xs transition">
-          📸 내 옷 사진 직접 올리기
-        </button>
-        <button onclick="switchAddMode('search', this)" class="add-mode-btn flex-1 py-1.5 rounded-xl text-gray-500 hover:text-gray-800 transition">
-          🔍 공식 쇼핑몰 검색 담기
-        </button>
-      </div>
-
-      <!-- Section A: Direct Photo Upload -->
-      <div id="add-mode-photo" class="flex-1 overflow-y-auto hide-scrollbar space-y-3.5 pr-1">
-        <!-- Photo Upload Trigger / Preview Box -->
-        <div onclick="triggerClothesUpload()" class="border-2 border-dashed border-brand-300 hover:border-brand-500 bg-brand-50/40 rounded-2xl p-4 text-center cursor-pointer transition relative group">
-          <input type="file" id="user-clothes-file" accept="image/*" class="hidden" onchange="handleClothesPhotoUpload(event)">
-          <div id="upload-placeholder" class="space-y-1">
-            <span class="text-2xl">📸</span>
-            <p class="text-xs font-bold text-gray-800">카메라로 촬영 또는 앨범에서 선택</p>
-            <p class="text-[10px] text-gray-400">배경이 깔끔하면 AI가 실루엣을 더 잘 인식합니다</p>
-          </div>
-          <div id="upload-preview-container" class="hidden flex flex-col items-center">
-            <img id="upload-preview-img" class="w-28 h-28 object-contain rounded-xl shadow-sm mb-1.5">
-            <span class="text-[10px] text-brand-600 font-bold bg-white px-2 py-0.5 rounded-full border border-brand-200">사진 변경하려면 터치</span>
-          </div>
-        </div>
-
-        <!-- Category & Tone Inputs -->
-        <div class="space-y-2">
-          <div>
-            <label class="text-[11px] font-bold text-gray-700 block mb-1">카테고리</label>
-            <div class="grid grid-cols-4 gap-1.5 text-xs font-bold" id="upload-cat-selector">
-              <button type="button" onclick="selectUploadCategory('cap', this)" class="upload-cat-btn py-1.5 rounded-xl border border-gray-200 text-gray-600">모자</button>
-              <button type="button" onclick="selectUploadCategory('top', this)" class="upload-cat-btn py-1.5 rounded-xl bg-brand-500 text-white border border-brand-500">상의</button>
-              <button type="button" onclick="selectUploadCategory('bottom', this)" class="upload-cat-btn py-1.5 rounded-xl border border-gray-200 text-gray-600">하의</button>
-              <button type="button" onclick="selectUploadCategory('shoes', this)" class="upload-cat-btn py-1.5 rounded-xl border border-gray-200 text-gray-600">신발</button>
+    <div id="modal-vip-teaser" class="modal hidden" onclick="if (event.target === this) closeModal('modal-vip-teaser')">
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="sheet-head">
+          <div class="profile">
+            <img id="teaser-avatar" class="avatar-sm" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="">
+            <div>
+              <h3 id="teaser-name">hyemin_look의 옷장</h3>
+              <p class="meta">165cm · 52kg · 골반 핏</p>
             </div>
           </div>
-
-          <div>
-            <label class="text-[11px] font-bold text-gray-700 block mb-1">브랜드 및 상품명</label>
-            <input type="text" id="upload-item-name" class="w-full text-xs p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500" placeholder="예: 자라 오버핏 스트라이프 셔츠">
+          <button type="button" class="icon-close" onclick="closeModal('modal-vip-teaser')" aria-label="닫기">&times;</button>
+        </div>
+        <div class="count-note">
+          <div class="row"><span>소장</span><span>48벌</span></div>
+          <div class="count-grid">
+            <div>모자<strong>6</strong></div>
+            <div>상의<strong>18</strong></div>
+            <div>하의<strong>14</strong></div>
+            <div>신발<strong>10</strong></div>
           </div>
+        </div>
+        <div class="locked">
+          <div class="locked-grid">
+            <div><img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=150&q=80" alt=""></div>
+            <div><img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=150&q=80" alt=""></div>
+            <div><img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=150&q=80" alt=""></div>
+          </div>
+          <div class="locked-copy">
+            <strong>멤버십 공개</strong>
+            <span>브랜드, 사이즈, 실측은 구독 후 열립니다</span>
+          </div>
+        </div>
+        <div class="price-line">
+          <span class="meta">구독료</span>
+          <strong>월 ₩4,900</strong>
+        </div>
+        <button type="button" class="btn-solid" onclick="subscribeVIP('hyemin')">멤버십 시작 · 월 ₩4,900</button>
+      </div>
+    </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-[11px] font-bold text-gray-700 block mb-1">퍼스널 컬러 톤</label>
-              <select id="upload-item-tone" class="w-full text-xs p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white">
-                <option value="cool">🩵 쿨톤 (블루/네이비/그레이)</option>
-                <option value="warm">🧡 웜톤 (베이지/브라운/카키)</option>
-                <option value="mono">🖤 모노톤 (블랙/화이트/차콜)</option>
+    <div id="modal-live" class="modal modal-fill hidden">
+      <div class="live">
+        <img class="live-photo" src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80" alt="hyemin_look 라이브 착장">
+        <div class="live-top">
+          <div class="live-who">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>hyemin_look</span>
+            <span class="on-photo">라이브 · 1,429</span>
+          </div>
+          <button type="button" class="icon-close" onclick="closeModal('modal-live')" aria-label="닫기">&times;</button>
+        </div>
+        <div class="live-bottom">
+          <div class="live-now">
+            <p class="meta">지금 입은 옷</p>
+            <strong>더바넷 펀칭 니트 크롭 가디건</strong>
+            <p class="meta">아이보리 · S · 165cm 골반선</p>
+          </div>
+          <div class="live-chat">
+            <input type="text" placeholder="팔길이는 어떤가요?" aria-label="실시간 질문">
+            <button type="button" onclick="showToast('질문을 남겼습니다.')">보내기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-mypage" class="modal hidden" onclick="if (event.target === this) closeModal('modal-mypage')">
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="sheet-head">
+          <h3>프로필</h3>
+          <button type="button" class="icon-close" onclick="closeModal('modal-mypage')" aria-label="닫기">&times;</button>
+        </div>
+        <div class="profile">
+          <div class="mono">P</div>
+          <div>
+            <h3>파프리카</h3>
+            <p class="meta">일규 · 165cm · 53kg · 페미닌 캐주얼</p>
+            <p class="meta">팔로워 12.4K · 구독자 388</p>
+          </div>
+        </div>
+        <section class="panel">
+          <div class="panel-top">
+            <h3>이번 달</h3>
+            <span class="meta">11월 정산</span>
+          </div>
+          <p class="money">₩3,850,000</p>
+          <div class="split">
+            <div><span class="meta">멤버십</span><strong>₩2,870,000</strong></div>
+            <div><span class="meta">제휴 수수료</span><strong>₩980,000</strong></div>
+          </div>
+          <button type="button" class="btn-solid" onclick="showToast('출금 신청이 접수되었습니다.')">출금하기</button>
+        </section>
+        <span class="block-label">멤버십 구독료</span>
+        <div class="price-row">
+          <button type="button" class="price-opt" onclick="selectMembershipPrice(this)">월 ₩2,900</button>
+          <button type="button" class="price-opt is-active" onclick="selectMembershipPrice(this)">월 ₩4,900</button>
+          <button type="button" class="price-opt" onclick="selectMembershipPrice(this)">월 ₩9,900</button>
+        </div>
+        <div class="stack-top">
+          <button type="button" class="link-btn" onclick="installPWA()">홈 화면에 추가</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-onboarding" class="modal hidden" onclick="if (event.target === this) closeModal('modal-onboarding')">
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="sheet-head">
+          <h3>국가와 통화</h3>
+          <button type="button" class="icon-close" onclick="closeModal('modal-onboarding')" aria-label="닫기">&times;</button>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="choice is-active" data-country="KR" onclick="selectCountry('KR')"><strong>대한민국</strong><small>KRW · cm</small></button>
+          <button type="button" class="choice" data-country="US" onclick="selectCountry('US')"><strong>United States</strong><small>USD · inch</small></button>
+          <button type="button" class="choice" data-country="CN" onclick="selectCountry('CN')"><strong>中国</strong><small>CNY</small></button>
+          <button type="button" class="choice" data-country="JP" onclick="selectCountry('JP')"><strong>日本</strong><small>JPY</small></button>
+        </div>
+        <div class="stack-top">
+          <button type="button" class="btn-solid" onclick="closeModal('modal-onboarding'); showToast('설정을 저장했습니다.')">저장</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-add-wardrobe" class="modal hidden" onclick="if (event.target === this) closeModal('modal-add-wardrobe')">
+      <div class="sheet sheet-tall">
+        <div class="grab"></div>
+        <div class="sheet-head">
+          <div>
+            <h3>옷 추가</h3>
+            <p class="meta">사진으로 올리거나 상품을 검색합니다</p>
+          </div>
+          <button type="button" class="icon-close" onclick="closeModal('modal-add-wardrobe')" aria-label="닫기">&times;</button>
+        </div>
+        <div class="segment spaced">
+          <button type="button" class="add-mode-btn is-active" onclick="switchAddMode('photo', this)">사진 등록</button>
+          <button type="button" class="add-mode-btn" onclick="switchAddMode('search', this)">검색으로 담기</button>
+        </div>
+        <div id="add-mode-photo" class="sheet-body">
+          <div class="upload-zone" onclick="triggerClothesUpload()">
+            <input type="file" id="user-clothes-file" accept="image/*" class="hidden" onchange="handleClothesPhotoUpload(event)">
+            <div id="upload-placeholder">
+              <strong>사진 올리기</strong>
+              <p class="help">배경이 단정할수록 실루엣이 잘 보입니다</p>
+            </div>
+            <div id="upload-preview-container" class="preview hidden">
+              <img id="upload-preview-img" alt="올린 옷 사진">
+              <p class="help">다시 누르면 사진을 바꿉니다</p>
+            </div>
+          </div>
+          <div class="field">
+            <span>카테고리</span>
+            <div class="cat-pick" id="upload-cat-selector">
+              <button type="button" class="upload-cat-btn" onclick="selectUploadCategory('cap', this)">모자</button>
+              <button type="button" class="upload-cat-btn is-active" onclick="selectUploadCategory('top', this)">상의</button>
+              <button type="button" class="upload-cat-btn" onclick="selectUploadCategory('bottom', this)">하의</button>
+              <button type="button" class="upload-cat-btn" onclick="selectUploadCategory('shoes', this)">신발</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="upload-item-name">브랜드와 상품명</label>
+            <input type="text" id="upload-item-name" placeholder="자라 오버핏 셔츠">
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="upload-item-tone">퍼스널 컬러</label>
+              <select id="upload-item-tone">
+                <option value="cool">쿨톤</option>
+                <option value="warm">웜톤</option>
+                <option value="mono">모노톤</option>
               </select>
             </div>
-            <div>
-              <label class="text-[11px] font-bold text-gray-700 block mb-1">실측 치수 (선택)</label>
-              <input type="text" id="upload-item-spec" class="w-full text-xs p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500" placeholder="예: 총장 71cm">
+            <div class="field">
+              <label for="upload-item-spec">실측</label>
+              <input type="text" id="upload-item-spec" placeholder="총장 71cm">
             </div>
           </div>
+          <div class="stack-top">
+            <button type="button" class="btn-solid" onclick="submitUserClothesUpload()">옷장에 등록</button>
+          </div>
         </div>
-
-        <button onclick="submitUserClothesUpload()" class="w-full py-3 bg-brand-500 hover:bg-brand-600 text-white font-extrabold rounded-2xl text-xs shadow-md transition">
-          ✨ 내 옷장에 등록하기
-        </button>
-      </div>
-
-      <!-- Section B: Fast Model Search -->
-      <div id="add-mode-search" class="flex-1 overflow-y-auto hide-scrollbar space-y-3.5 pr-1 hidden">
-        <input type="text" id="w-search-input" onkeyup="filterQuickSearch(this.value)" class="w-full text-xs p-3 rounded-2xl border-2 border-brand-500/40 focus:outline-none" placeholder="브랜드명 또는 모델명 (삼바, 가디건, 볼캡 등)">
-        <div class="grid grid-cols-3 gap-2" id="quick-search-results">
-          <div onclick="selectWardrobeItemQuick('shoes', '아디다스 삼바 OG', 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=200&q=80')" class="p-2 border rounded-xl text-center cursor-pointer hover:border-brand-500 transition">
-            <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=150&q=80" class="w-full aspect-square object-contain mb-1">
-            <p class="text-[10px] font-bold truncate">아디다스 삼바</p>
-          </div>
-          <div onclick="selectWardrobeItemQuick('top', '더바넷 크롭 가디건', 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=200&q=80')" class="p-2 border rounded-xl text-center cursor-pointer hover:border-brand-500 transition">
-            <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=150&q=80" class="w-full aspect-square object-contain mb-1">
-            <p class="text-[10px] font-bold truncate">더바넷 가디건</p>
-          </div>
-          <div onclick="selectWardrobeItemQuick('acc', '이미스 볼캡', 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=200&q=80')" class="p-2 border rounded-xl text-center cursor-pointer hover:border-brand-500 transition">
-            <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=150&q=80" class="w-full aspect-square object-contain mb-1">
-            <p class="text-[10px] font-bold truncate">이미스 볼캡</p>
+        <div id="add-mode-search" class="sheet-body hidden">
+          <input type="text" id="w-search-input" class="search-input" onkeyup="filterQuickSearch(this.value)" placeholder="브랜드 또는 상품명" aria-label="옷 검색">
+          <div class="search-grid" id="quick-search-results">
+            <button type="button" class="search-card" data-name="아디다스 삼바" onclick="selectWardrobeItemQuick('shoes', '아디다스 삼바 OG', 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=200&q=80')">
+              <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=150&q=80" alt="">
+              <p>아디다스 삼바</p>
+            </button>
+            <button type="button" class="search-card" data-name="더바넷 가디건" onclick="selectWardrobeItemQuick('top', '더바넷 크롭 가디건', 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=200&q=80')">
+              <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=150&q=80" alt="">
+              <p>더바넷 가디건</p>
+            </button>
+            <button type="button" class="search-card" data-name="이미스 볼캡" onclick="selectWardrobeItemQuick('acc', '이미스 볼캡', 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=200&q=80')">
+              <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=150&q=80" alt="">
+              <p>이미스 볼캡</p>
+            </button>
           </div>
         </div>
       </div>
-
     </div>
-  </div>
 
-  <!-- 6. Tag Modal -->
-  <div id="modal-tag" class="fixed inset-0 bg-black/70 z-50 hidden flex items-end justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-slide-up shadow-2xl">
-      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto"></div>
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-gray-900" id="tag-modal-brand">더바넷</h3>
-        <button onclick="closeModal('modal-tag')" class="text-gray-400 hover:text-gray-600 text-lg font-bold">&times;</button>
-      </div>
-      <div class="space-y-2 text-xs">
-        <div class="flex justify-between py-1 border-b">
-          <span class="text-gray-500">제품명</span>
-          <span class="font-bold text-gray-900" id="tag-modal-item">세일러 미니 드레스</span>
+    <div id="modal-tag" class="modal hidden" onclick="if (event.target === this) closeModal('modal-tag')">
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="sheet-head">
+          <h3 id="tag-modal-brand">더바넷</h3>
+          <button type="button" class="icon-close" onclick="closeModal('modal-tag')" aria-label="닫기">&times;</button>
         </div>
-        <div class="flex justify-between py-1 border-b">
-          <span class="text-gray-500">구매 사이즈</span>
-          <span class="font-bold text-brand-600" id="tag-modal-size">FREE</span>
-        </div>
-        <div class="flex justify-between py-1 border-b">
-          <span class="text-gray-500">실측 치수</span>
-          <span class="font-bold text-gray-900" id="tag-modal-measure">총장 82cm</span>
+        <div class="kv"><span>제품</span><strong id="tag-modal-item">세일러 미니 드레스</strong></div>
+        <div class="kv"><span>사이즈</span><strong id="tag-modal-size">FREE</strong></div>
+        <div class="kv"><span>실측</span><strong id="tag-modal-measure">총장 82cm</strong></div>
+        <div class="stack-top">
+          <button type="button" class="btn-solid" onclick="switchTab('vip'); closeModal('modal-tag')">옷장에서 링크 보기</button>
         </div>
       </div>
-      <button onclick="switchTab('vip'); closeModal('modal-tag')" class="w-full py-3 bg-brand-500 text-white rounded-2xl text-xs font-bold shadow-md">
-        VIP 옷장에서 쇼핑 링크 바로보기
-      </button>
     </div>
+
+    <div id="modal-tone-select" class="modal hidden" onclick="if (event.target === this) closeModal('modal-tone-select')">
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="sheet-head">
+          <h3>퍼스널 컬러</h3>
+          <button type="button" class="icon-close" onclick="closeModal('modal-tone-select')" aria-label="닫기">&times;</button>
+        </div>
+        <p class="meta">고른 톤에 맞춰 추천 문장이 바뀝니다.</p>
+        <div class="grid-2 stack-top">
+          <button type="button" class="tone-option is-active" data-tone="summer_cool" onclick="setUserPersonalTone('summer_cool', '여름 쿨톤')">
+            <i class="swatch" style="background:#8ea4b8"></i>
+            <strong>여름 쿨톤</strong>
+            <small>소라, 라벤더, 쿨 그레이</small>
+          </button>
+          <button type="button" class="tone-option" data-tone="spring_warm" onclick="setUserPersonalTone('spring_warm', '봄 웜톤')">
+            <i class="swatch" style="background:#e7b6a5"></i>
+            <strong>봄 웜톤</strong>
+            <small>코랄, 피치, 아이보리</small>
+          </button>
+          <button type="button" class="tone-option" data-tone="autumn_warm" onclick="setUserPersonalTone('autumn_warm', '가을 웜톤')">
+            <i class="swatch" style="background:#8d5a3b"></i>
+            <strong>가을 웜톤</strong>
+            <small>카멜, 카키, 모카</small>
+          </button>
+          <button type="button" class="tone-option" data-tone="winter_cool" onclick="setUserPersonalTone('winter_cool', '겨울 쿨톤')">
+            <i class="swatch" style="background:#1c1b19"></i>
+            <strong>겨울 쿨톤</strong>
+            <small>블랙, 화이트, 딥 네이비</small>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 bg-gray-900/90 backdrop-blur-md text-white text-xs px-4 py-2.5 rounded-full shadow-2xl z-50 transition-all opacity-0 pointer-events-none transform -translate-y-2">
-    알림 메시지
-  </div>
-
-  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
+    const TONE_LABELS = {
+      summer_cool: '여름 쿨톤',
+      spring_warm: '봄 웜톤',
+      autumn_warm: '가을 웜톤',
+      winter_cool: '겨울 쿨톤'
+    };
+    const CAPTION_KO = '성수동 나들이룩. 165cm 기준 밑단 크롭 기장이 딱 맞습니다. 브랜드명과 실측 치수, 구매 링크는 VIP 옷장에 올려 두었습니다.';
+    const CAPTION_EN = 'A Seongsu-dong day look. The cropped hem sits right at 165cm. Brand names, measurements, and shop links are in the VIP closet.';
+
     let activeFeedTab = 'foryou';
     let bodySyncFilterOn = false;
+    let activeVIPMode = 'wear';
+    let deferredPrompt = null;
+    let currentUserTone = localStorage.getItem('kloset_user_tone') || 'summer_cool';
+    if (!TONE_LABELS[currentUserTone]) currentUserTone = 'summer_cool';
+    let currentUserToneLabel = TONE_LABELS[currentUserTone];
+    let filterToneActive = true;
+    let filterMatchActive = true;
+    let currentUploadCat = 'top';
+    let currentUploadedDataUrl = '';
 
     function openModal(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.remove('hidden');
+      if (!el) return;
+      el.classList.remove('hidden');
+      const main = document.querySelector('.app-main');
+      if (main) main.style.overflow = 'hidden';
     }
 
     function closeModal(id) {
       const el = document.getElementById(id);
       if (el) el.classList.add('hidden');
+      if (!document.querySelector('.modal:not(.hidden)')) {
+        const main = document.querySelector('.app-main');
+        if (main) main.style.overflow = '';
+      }
     }
 
     function openOnboardingModal() { openModal('modal-onboarding'); }
     function openMyPageModal() { openModal('modal-mypage'); }
     function openLiveModal() { openModal('modal-live'); }
     function openAddWardrobeModal() { openModal('modal-add-wardrobe'); }
+    function openToneSelectModal() { openModal('modal-tone-select'); }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       if (!t) return;
-      t.innerText = msg;
-      t.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-2');
-      t.classList.add('opacity-100', 'translate-y-0');
-      setTimeout(() => {
-        t.classList.remove('opacity-100', 'translate-y-0');
-        t.classList.add('opacity-0', 'pointer-events-none', '-translate-y-2');
-      }, 2400);
+      t.textContent = msg;
+      t.classList.add('is-in');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.remove('is-in'), 2400);
     }
 
-    // 4-Tab Main Switcher
     function switchTab(tabId) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      const mainEl = document.querySelector('main');
+      const mainEl = document.querySelector('.app-main');
       if (mainEl) mainEl.scrollTop = 0;
-
-      const tabs = ['home', 'shop', 'vip', 'wardrobe'];
-      tabs.forEach(t => {
+      ['home', 'shop', 'vip', 'wardrobe'].forEach((t) => {
         const el = document.getElementById('tab-' + t);
-        if (el) el.classList.add('hidden');
+        if (el) el.classList.toggle('hidden', t !== tabId);
       });
-
-      const activeEl = document.getElementById('tab-' + tabId);
-      if (activeEl) activeEl.classList.remove('hidden');
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        if (btn.getAttribute('data-tab') === tabId) {
-          btn.className = 'nav-btn flex flex-col items-center gap-1 text-brand-500 font-bold transform scale-105 transition';
-        } else {
-          btn.className = 'nav-btn flex flex-col items-center gap-1 text-gray-400 font-medium hover:text-gray-600 transition';
-        }
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const on = btn.getAttribute('data-tab') === tabId;
+        btn.classList.toggle('is-active', on);
+        if (on) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
       });
     }
 
-    // Feed Tab Switcher
     function toggleFeedTab(mode, btn) {
       activeFeedTab = mode;
-      document.querySelectorAll('.feed-tab-btn').forEach(b => {
-        b.className = 'feed-tab-btn text-gray-400 pb-1 hover:text-gray-600';
+      document.querySelectorAll('.feed-tab-btn').forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        if (on) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
       });
-      btn.className = 'feed-tab-btn active text-gray-900 border-b-2 border-brand-500 pb-1 font-bold';
-      showToast(mode === 'foryou' ? '추천 피드로 전환되었습니다' : '팔로잉 크리에이터 피드로 전환되었습니다');
     }
 
-    // BodySync Toggle in Home Feed
     function toggleBodySyncFilter(btn) {
       bodySyncFilterOn = !bodySyncFilterOn;
-      const posts = document.querySelectorAll('.post-card');
-
-      if (bodySyncFilterOn) {
-        btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-500 text-white shadow-sm flex items-center gap-1 transition';
-        posts.forEach(p => {
-          const h = parseInt(p.getAttribute('data-height') || '0');
-          // Only show 165cm +/- 2cm
-          if (h >= 163 && h <= 167) {
-            p.style.display = 'block';
-          } else {
-            p.style.display = 'none';
-          }
-        });
-        showToast('🎯 내 체형(165cm)과 95% 일치하는 크리에이터 피드만 표시 중!');
-      } else {
-        btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700 border border-gray-200 flex items-center gap-1 hover:bg-brand-50 hover:text-brand-600 transition';
-        posts.forEach(p => p.style.display = 'block');
-        showToast('전체 크리에이터 피드로 복귀했습니다.');
-      }
+      btn.classList.toggle('is-on', bodySyncFilterOn);
+      btn.setAttribute('aria-pressed', bodySyncFilterOn ? 'true' : 'false');
+      document.querySelectorAll('.post-card').forEach((p) => {
+        const h = parseInt(p.getAttribute('data-height') || '0', 10);
+        const show = !bodySyncFilterOn || (h >= 163 && h <= 167);
+        p.classList.toggle('hidden', !show);
+      });
     }
-
-    // VIP Teaser & Unlock Modal
-    
-    let activeVIPMode = 'wear';
 
     function toggleVIPTabMode(mode, btn) {
       activeVIPMode = mode;
-      document.querySelectorAll('.vip-mode-btn').forEach(b => {
-        b.className = 'vip-mode-btn flex-1 py-2 rounded-xl text-gray-500 hover:text-gray-800 transition text-center flex items-center justify-center gap-1.5';
-      });
-      btn.className = 'vip-mode-btn active flex-1 py-2 rounded-xl bg-white text-gray-900 shadow-sm transition text-center flex items-center justify-center gap-1.5 font-bold';
-
-      const viewWear = document.getElementById('vip-view-wear');
-      const viewCloset = document.getElementById('vip-view-closet');
-
-      if (mode === 'wear') {
-        viewWear.classList.remove('hidden');
-        viewCloset.classList.add('hidden');
-        showToast('📹 크리에이터의 실착 룩북 피드로 전환되었습니다');
-      } else {
-        viewWear.classList.add('hidden');
-        viewCloset.classList.remove('hidden');
-        showToast('🚪 32벌 소장 옷장 실측표 & 구매 링크로 전환되었습니다');
-      }
+      document.querySelectorAll('.vip-mode-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      document.getElementById('vip-view-wear').classList.toggle('hidden', mode !== 'wear');
+      document.getElementById('vip-view-closet').classList.toggle('hidden', mode !== 'closet');
     }
 
     function showCreatorVIPRoom(creator, el) {
@@ -1251,226 +1533,183 @@
         openModal('modal-vip-teaser');
         return;
       }
-
-      document.querySelectorAll('.vip-creator-pill').forEach(p => {
-        p.classList.remove('border-gold-400', 'active', 'border-2');
-        p.classList.add('border-gray-200');
-      });
-      if (el) {
-        el.classList.remove('border-gray-200');
-        el.classList.add('border-gold-400', 'border-2');
-      }
-
-      showToast(`👑 ${creator === 'grace' ? 'Grace Kim' : '크리에이터'}의 VIP 룸으로 전환되었습니다.`);
+      document.querySelectorAll('.vip-creator-pill').forEach((p) => p.classList.remove('is-active'));
+      if (el) el.classList.add('is-active');
     }
 
     function openCreatorClosetPreview(creatorId) {
-      if (creatorId === 'hyemin') {
-        openModal('modal-vip-teaser');
-      } else {
-        switchTab('vip');
-      }
+      if (creatorId === 'hyemin') openModal('modal-vip-teaser');
+      else switchTab('vip');
     }
 
-    function promptVIPUnlock(creatorId) {
+    function promptVIPUnlock() {
       openModal('modal-vip-teaser');
     }
 
-    function subscribeVIP(creatorId) {
+    function subscribeVIP() {
       closeModal('modal-vip-teaser');
-      showToast('🎉 VIP 멤버십 가입 완료! hyemin_look의 비밀 옷장 48벌이 100% 열렸습니다!');
+      showToast('멤버십을 시작했습니다.');
       switchTab('vip');
     }
 
-    // Auto Translate
     function translatePostText(btn) {
-      const card = btn.closest('.post-card');
-      const caption = card.querySelector('.post-caption');
-      if (btn.innerText.includes('번역')) {
-        caption.innerText = 'Seongsu-dong casual look 🍂 The cropped length hits perfectly for a 165cm height. All brand names, measurements, and shopping links are 100% unlocked in my VIP Closet! ✨';
-        btn.innerHTML = '<span>🇰🇷</span> <span>원문</span>';
-        showToast('영어 번역이 적용되었습니다 🌐');
+      const caption = btn.closest('.post-card').querySelector('.post-caption');
+      const translated = btn.getAttribute('data-state') === 'translated';
+      if (translated) {
+        caption.textContent = CAPTION_KO;
+        btn.textContent = '번역';
+        btn.setAttribute('data-state', '');
       } else {
-        caption.innerText = '성수동 나들이룩 🍂 165cm 기준 밑단 크롭 기장 딱 예쁩니다. 브랜드명과 실측 치수, 구매 링크는 제 VIP 옷장에 100% 올려두었어요!';
-        btn.innerHTML = '<span>🌐</span> <span>번역</span>';
-        showToast('한국어 원문으로 복귀했습니다.');
+        caption.textContent = CAPTION_EN;
+        btn.textContent = '원문';
+        btn.setAttribute('data-state', 'translated');
       }
     }
 
-    // Wardrobe Media Toggle (Wear vs Closet)
     function toggleWardrobeMediaType(type, btn) {
-      document.querySelectorAll('.w-media-btn').forEach(b => {
-        b.className = 'w-media-btn flex-1 py-1.5 rounded-xl text-gray-500 hover:text-gray-800 transition text-center';
-      });
-      btn.className = 'w-media-btn active flex-1 py-1.5 rounded-xl bg-white text-gray-900 shadow-sm transition text-center font-bold';
-      showToast(type === 'wear' ? '실착 영상·사진 피드로 정렬되었습니다 📹' : '옷장 360° 소장품 모드로 정렬되었습니다 👔');
+      document.querySelectorAll('.w-media-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
     }
 
-    // Canvas Selection
     function selectCanvasSlot(slot, name, img) {
       const el = document.getElementById('c-slot-' + slot);
       if (el) {
-        el.innerHTML = `<img src="${img}" class="w-full aspect-square object-contain"><p class="text-[9px] font-bold text-gray-800 truncate mt-1">${name}</p>`;
+        const image = el.querySelector('img');
+        const label = el.querySelector('.slot-label');
+        if (image) image.src = img;
+        if (label) label.textContent = name;
       }
-      showToast(`✨ [${name}] 코디 캔버스에 안착!`);
+      document.querySelectorAll('.piece').forEach((piece) => {
+        if (piece.getAttribute('data-slot') === slot) {
+          piece.classList.toggle('is-selected', piece.getAttribute('data-name') === name);
+        }
+      });
     }
 
     function selectWardrobeItemQuick(slot, name, img) {
       closeModal('modal-add-wardrobe');
       selectCanvasSlot(slot, name, img);
-      showToast(`🎉 [${name}] 내 옷장에 성공적으로 추가되었습니다!`);
+      showToast('옷장에 담았습니다.');
     }
 
     function openTagModal(brand, item, size, measure) {
-      document.getElementById('tag-modal-brand').innerText = brand;
-      document.getElementById('tag-modal-item').innerText = item;
-      document.getElementById('tag-modal-size').innerText = size;
-      document.getElementById('tag-modal-measure').innerText = measure;
+      document.getElementById('tag-modal-brand').textContent = brand;
+      document.getElementById('tag-modal-item').textContent = item;
+      document.getElementById('tag-modal-size').textContent = size;
+      document.getElementById('tag-modal-measure').textContent = measure;
       openModal('modal-tag');
     }
 
-    // 1. Platform Direct Shopping (100% Platform Revenue for Ilgyu)
-    function handlePlatformShop(item, price) {
-      showToast(`🛒 [${item}] 공식 판매처로 안전하게 연결합니다.`);
+    function handlePlatformShop(item) {
+      showToast(item + ' 판매처로 연결합니다.');
     }
 
-    // 2. Creator Feed / Closet Linked Shopping (5:5 Split silently calculated in backend)
-    function handleCreatorShop(creatorName, item, price) {
-      showToast(`🛒 크리에이터 [${item}] 공식 구매처로 연결합니다.`);
+    function handleCreatorShop(creatorName, item) {
+      showToast(item + ' 판매처로 연결합니다.');
     }
 
     function toggleLike(btn) {
       const icon = btn.querySelector('.heart-icon');
       const countEl = btn.querySelector('.like-count');
-      let count = parseInt((countEl.innerText || '0').replace(/,/g, ''));
-      if (icon.classList.contains('text-brand-500')) {
-        icon.classList.remove('text-brand-500', 'fill-current');
-        icon.classList.add('text-gray-400');
-        count--;
-      } else {
-        icon.classList.remove('text-gray-400');
-        icon.classList.add('text-brand-500', 'fill-current');
-        count++;
-        showToast('착장을 좋아합니다! ❤️');
-      }
-      countEl.innerText = count.toLocaleString();
+      let count = parseInt((countEl.textContent || '0').replace(/,/g, ''), 10);
+      const liked = icon.classList.toggle('is-liked');
+      count += liked ? 1 : -1;
+      countEl.textContent = String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     }
 
-    function selectCountry(c) {
+    function selectCountry(code) {
+      const labels = { KR: 'KR', US: 'US', CN: 'CN', JP: 'JP' };
       const btn = document.getElementById('btn-lang');
-      if (c === 'US') btn.innerHTML = '<span>🇺🇸</span> <span>USD</span>';
-      else if (c === 'CN') btn.innerHTML = '<span>🇨🇳</span> <span>CNY</span>';
-      else if (c === 'JP') btn.innerHTML = '<span>🇯🇵</span> <span>JPY</span>';
-      else btn.innerHTML = '<span>🇰🇷</span> <span>KRW</span>';
-    }
-  
-    function openCommentModal() {
-      showToast('💬 댓글 창이 곧 열립니다.');
+      if (btn) btn.textContent = labels[code] || 'KR';
+      document.querySelectorAll('.choice').forEach((el) => {
+        el.classList.toggle('is-active', el.getAttribute('data-country') === code);
+      });
     }
 
-  
-    // ==================== STEP 1 REAL APP LOGIC (PWA, UPLOAD, PERSONAL COLOR) ====================
-    let deferredPrompt = null;
+    function openCommentModal() {
+      showToast('댓글은 곧 열립니다.');
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      const banner = document.getElementById('pwa-install-banner');
-      if (banner) banner.classList.remove('hidden');
     });
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration note:', err));
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
     function installPWA() {
       if (deferredPrompt) {
         deferredPrompt.prompt();
-        deferredPrompt.userChoice.then((choiceResult) => {
-          if (choiceResult.outcome === 'accepted') {
-            showToast('📱 클로젯 앱이 홈 화면에 성공적으로 추가되었습니다!');
-          }
+        deferredPrompt.userChoice.then((choice) => {
+          if (choice.outcome === 'accepted') showToast('홈 화면에 추가했습니다.');
           deferredPrompt = null;
         });
       } else {
-        showToast('📱 모바일 브라우저 메뉴에서 [홈 화면에 추가]를 눌러주세요!');
+        showToast('브라우저 메뉴에서 홈 화면에 추가할 수 있습니다.');
       }
     }
 
-    // Personal Tone State
-    let currentUserTone = localStorage.getItem('kloset_user_tone') || 'summer_cool';
-    let currentUserToneLabel = localStorage.getItem('kloset_user_tone_label') || '🩵 여름 쿨톤';
-    let filterToneActive = true;
-    let filterMatchActive = true;
-
-    function openToneSelectModal() {
-      openModal('modal-tone-select');
-    }
-
-    function setUserPersonalTone(toneKey, label) {
+    function setUserPersonalTone(toneKey) {
+      if (!TONE_LABELS[toneKey]) return;
       currentUserTone = toneKey;
-      currentUserToneLabel = label;
+      currentUserToneLabel = TONE_LABELS[toneKey];
       localStorage.setItem('kloset_user_tone', toneKey);
-      localStorage.setItem('kloset_user_tone_label', label);
-
-      const badge = document.getElementById('shop-user-tone-badge');
-      if (badge) badge.innerText = label + ' (변경)';
+      localStorage.setItem('kloset_user_tone_label', currentUserToneLabel);
       closeModal('modal-tone-select');
-      showToast(`🎨 퍼스널 컬러가 [${label}]으로 설정되었습니다!`);
-      updateShoppingRecommendations();
+      syncToneUI();
     }
 
     function togglePersonalColorFilter(btn) {
       filterToneActive = !filterToneActive;
+      btn.classList.toggle('is-on', filterToneActive);
+      btn.setAttribute('aria-pressed', filterToneActive ? 'true' : 'false');
       const stateEl = document.getElementById('tone-filter-state');
-      if (stateEl) stateEl.innerText = filterToneActive ? 'ON' : 'OFF';
-      btn.className = filterToneActive
-        ? 'py-1.5 px-2 rounded-xl bg-blue-500/20 border border-blue-400/50 text-blue-200 text-[10px] font-bold flex items-center justify-center gap-1 transition'
-        : 'py-1.5 px-2 rounded-xl bg-gray-800 border border-gray-700 text-gray-400 text-[10px] font-bold flex items-center justify-center gap-1 transition';
-      showToast(`🩵 퍼스널 컬러 필터가 ${filterToneActive ? '활성화' : '해제'}되었습니다.`);
+      if (stateEl) stateEl.textContent = filterToneActive ? '켜짐' : '꺼짐';
       updateShoppingRecommendations();
     }
 
     function toggleWardrobeMatchFilter(btn) {
       filterMatchActive = !filterMatchActive;
+      btn.classList.toggle('is-on', filterMatchActive);
+      btn.setAttribute('aria-pressed', filterMatchActive ? 'true' : 'false');
       const stateEl = document.getElementById('match-filter-state');
-      if (stateEl) stateEl.innerText = filterMatchActive ? 'ON' : 'OFF';
-      btn.className = filterMatchActive
-        ? 'py-1.5 px-2 rounded-xl bg-purple-500/20 border border-purple-400/50 text-purple-200 text-[10px] font-bold flex items-center justify-center gap-1 transition'
-        : 'py-1.5 px-2 rounded-xl bg-gray-800 border border-gray-700 text-gray-400 text-[10px] font-bold flex items-center justify-center gap-1 transition';
-      showToast(`👔 내 옷장 코디 궁합 필터가 ${filterMatchActive ? '활성화' : '해제'}되었습니다.`);
-      updateShoppingRecommendations();
+      if (stateEl) stateEl.textContent = filterMatchActive ? '켜짐' : '꺼짐';
     }
 
     function updateShoppingRecommendations() {
-      const isCool = currentUserTone.includes('cool');
-      const badgeText = isCool ? '🩵 쿨톤 인생컬러' : '🧡 웜톤 인생컬러';
-      // Dynamically reflect on products
-      document.querySelectorAll('#tab-shop .grid > div').forEach((card, idx) => {
-        let tag = card.querySelector('.tone-recommend-tag');
-        if (!tag) {
-          tag = document.createElement('span');
-          tag.className = 'tone-recommend-tag absolute bottom-2 left-2 bg-black/80 backdrop-blur-md text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-sm';
-          const imgWrap = card.querySelector('.relative.aspect-square');
-          if (imgWrap) imgWrap.appendChild(tag);
-        }
-        if (filterToneActive) {
-          tag.innerText = (idx % 2 === 0) ? badgeText : '✨ 톤온톤 찰떡 매칭';
-          tag.classList.remove('hidden');
-        } else {
-          tag.classList.add('hidden');
-        }
+      const toneWord = currentUserTone.includes('cool') ? '쿨톤' : '웜톤';
+      document.querySelectorAll('#tab-shop .product-card').forEach((card) => {
+        const line = card.querySelector('.product-meta');
+        if (!line) return;
+        const base = line.getAttribute('data-base') || '';
+        line.textContent = filterToneActive ? toneWord + ' · ' + base : base;
       });
     }
 
-    // Photo Upload Logic
-    let currentUploadCat = 'top';
-    let currentUploadedDataUrl = '';
+    function syncToneUI() {
+      const badge = document.getElementById('shop-user-tone-badge');
+      if (badge) badge.textContent = currentUserToneLabel;
+      document.querySelectorAll('.tone-option').forEach((el) => {
+        el.classList.toggle('is-active', el.getAttribute('data-tone') === currentUserTone);
+      });
+      updateShoppingRecommendations();
+    }
+
+    function selectShopCategory(btn) {
+      const cat = btn.getAttribute('data-cat');
+      document.querySelectorAll('.cat-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      document.querySelectorAll('#tab-shop .product-card').forEach((card) => {
+        card.classList.toggle('hidden', cat !== 'all' && card.getAttribute('data-cat') !== cat);
+      });
+    }
+
+    function selectMembershipPrice(btn) {
+      document.querySelectorAll('.price-opt').forEach((b) => b.classList.toggle('is-active', b === btn));
+    }
 
     function switchAddMode(mode, btn) {
-      document.querySelectorAll('.add-mode-btn').forEach(b => {
-        b.className = 'add-mode-btn flex-1 py-1.5 rounded-xl text-gray-500 hover:text-gray-800 transition';
-      });
-      btn.className = 'add-mode-btn active flex-1 py-1.5 rounded-xl bg-white text-gray-900 shadow-xs transition font-bold';
+      document.querySelectorAll('.add-mode-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
       document.getElementById('add-mode-photo').classList.toggle('hidden', mode !== 'photo');
       document.getElementById('add-mode-search').classList.toggle('hidden', mode !== 'search');
     }
@@ -1480,27 +1719,22 @@
     }
 
     function handleClothesPhotoUpload(event) {
-      const file = event.target.files[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = function (e) {
         currentUploadedDataUrl = e.target.result;
         document.getElementById('upload-placeholder').classList.add('hidden');
-        const previewContainer = document.getElementById('upload-preview-container');
-        previewContainer.classList.remove('hidden');
+        const preview = document.getElementById('upload-preview-container');
+        preview.classList.remove('hidden');
         document.getElementById('upload-preview-img').src = currentUploadedDataUrl;
-        showToast('📸 옷 사진이 정상적으로 로드되었습니다!');
       };
       reader.readAsDataURL(file);
     }
 
     function selectUploadCategory(cat, btn) {
       currentUploadCat = cat;
-      document.querySelectorAll('.upload-cat-btn').forEach(b => {
-        b.className = 'upload-cat-btn py-1.5 rounded-xl border border-gray-200 text-gray-600 transition';
-      });
-      btn.className = 'upload-cat-btn py-1.5 rounded-xl bg-brand-500 text-white border border-brand-500 font-bold transition';
+      document.querySelectorAll('.upload-cat-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
     }
 
     function submitUserClothesUpload() {
@@ -1508,24 +1742,14 @@
       const tone = document.getElementById('upload-item-tone').value;
       const spec = document.getElementById('upload-item-spec').value.trim() || '맞춤 핏';
       const img = currentUploadedDataUrl || 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=300&q=80';
-
-      const newItem = {
-        name: name,
-        category: currentUploadCat,
-        tone: tone,
-        spec: spec,
-        img: img,
-        createdAt: new Date().toISOString()
-      };
-
-      let userWardrobe = JSON.parse(localStorage.getItem('kloset_user_clothes') || '[]');
-      userWardrobe.unshift(newItem);
+      const item = { name, category: currentUploadCat, tone, spec, img, createdAt: new Date().toISOString() };
+      let userWardrobe = [];
+      try { userWardrobe = JSON.parse(localStorage.getItem('kloset_user_clothes') || '[]'); } catch (e) { userWardrobe = []; }
+      if (!Array.isArray(userWardrobe)) userWardrobe = [];
+      userWardrobe.unshift(item);
       localStorage.setItem('kloset_user_clothes', JSON.stringify(userWardrobe));
-
       closeModal('modal-add-wardrobe');
-      showToast(`✨ [${name}]이 내 옷장에 성공적으로 등록되었습니다!`);
-
-      // Reset Form
+      showToast('옷장에 등록했습니다.');
       document.getElementById('upload-item-name').value = '';
       document.getElementById('upload-item-spec').value = '';
       currentUploadedDataUrl = '';
@@ -1533,42 +1757,15 @@
       document.getElementById('upload-preview-container').classList.add('hidden');
     }
 
-    // Auto initialize shopping recommendations on load
-    setTimeout(() => {
-      updateShoppingRecommendations();
-    }, 200);
+    function filterQuickSearch(value) {
+      const q = (value || '').trim().toLowerCase();
+      document.querySelectorAll('#quick-search-results .search-card').forEach((card) => {
+        const text = (card.getAttribute('data-name') || '').toLowerCase();
+        card.classList.toggle('hidden', Boolean(q) && !text.includes(q));
+      });
+    }
 
+    syncToneUI();
   </script>
-
-  <!-- Tone Selector Modal -->
-  <div id="modal-tone-select" class="fixed inset-0 bg-black/75 z-50 hidden flex items-end justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
-      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto"></div>
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-bold text-sm text-gray-900">내 퍼스널 컬러 진단 / 설정</h3>
-        <button onclick="closeModal('modal-tone-select')" class="text-gray-400 hover:text-gray-600 text-lg font-bold">&times;</button>
-      </div>
-      <p class="text-xs text-gray-500">선택하신 퍼스널 컬러에 맞춰 쇼핑 추천과 옷장 찰떡 뱃지가 실시간으로 변경됩니다.</p>
-      <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-        <button onclick="setUserPersonalTone('summer_cool', '🩵 여름 쿨톤')" class="p-3 rounded-2xl border-2 border-blue-400 bg-blue-50/70 text-blue-900 text-left hover:bg-blue-100 transition">
-          <div class="text-sm mb-1">🩵 여름 쿨톤</div>
-          <div class="text-[10px] text-blue-700 font-normal">소라색, 라벤더, 쿨 그레이가 찰떡</div>
-        </button>
-        <button onclick="setUserPersonalTone('spring_warm', '🧡 봄 웜톤')" class="p-3 rounded-2xl border border-amber-200 bg-amber-50/70 text-amber-900 text-left hover:bg-amber-100 transition">
-          <div class="text-sm mb-1">🧡 봄 웜톤</div>
-          <div class="text-[10px] text-amber-700 font-normal">코랄, 피치, 아이보리가 찰떡</div>
-        </button>
-        <button onclick="setUserPersonalTone('autumn_warm', '🍁 가을 웜톤')" class="p-3 rounded-2xl border border-orange-200 bg-orange-50/70 text-orange-900 text-left hover:bg-orange-100 transition">
-          <div class="text-sm mb-1">🍁 가을 웜톤</div>
-          <div class="text-[10px] text-orange-700 font-normal">카멜, 카키, 모카 브라운이 찰떡</div>
-        </button>
-        <button onclick="setUserPersonalTone('winter_cool', '❄️ 겨울 쿨톤')" class="p-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 text-indigo-900 text-left hover:bg-indigo-100 transition">
-          <div class="text-sm mb-1">❄️ 겨울 쿨톤</div>
-          <div class="text-[10px] text-indigo-700 font-normal">블랙&화이트, 마젠타, 딥 네이비</div>
-        </button>
-      </div>
-    </div>
-  </div>
-
 </body>
 </html>

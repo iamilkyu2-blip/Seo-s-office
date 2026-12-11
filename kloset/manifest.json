@@ -4,8 +4,8 @@
   "description": "같은 체형 인플루언서의 비밀 옷장과 AI 퍼스널컬러 쇼핑 추천",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#3b82f6",
+  "background_color": "#f6f5f3",
+  "theme_color": "#1c1b19",
   "orientation": "portrait",
   "icons": [
     {
