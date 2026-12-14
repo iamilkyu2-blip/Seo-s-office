@@ -561,6 +561,7 @@
         <button class="mention-btn" data-mention="@파프리카 ">@파프리카</button>
         <button class="mention-btn" data-mention="@단무지 ">@단무지</button>
         <button class="mention-btn" data-mention="@agent ">@agent</button>
+        <button class="mention-btn" data-mention="@미술관클래식 ">@미술관클래식</button>
         <button class="mention-btn" data-mention="@전체 ">@전체</button>
       </div>
       <div class="chat-log" id="chat-log"></div>
@@ -572,7 +573,7 @@
       <form class="input-row" id="chat-form">
         <input type="file" id="photo-input" accept="image/*" hidden />
         <button type="button" class="photo-btn" id="photo-btn" title="사진 첨부 (붙여넣기도 가능)">📷</button>
-        <input type="text" class="input-box" id="chat-input" placeholder="@파프리카 · @단무지 · @agent 로 지시하기..." autocomplete="off" />
+        <input type="text" class="input-box" id="chat-input" placeholder="@파프리카 · @단무지 · @agent · @미술관클래식 로 지시하기..." autocomplete="off" />
         <button type="submit" class="send-btn" id="send-btn">지시</button>
       </form>
     </section>
@@ -594,21 +595,24 @@
       ilkyu: "assets/char-ilkyu.jpg",
       pickle: "assets/char-pickle.jpg",
       leeboae: "assets/char-leeboae.jpg",
-      agent: "assets/char-agent.jpg"
+      agent: "assets/char-agent.jpg",
+      museum: "assets/char-museum.jpg"
     };
 
     // 캐릭터·칩을 눌렀을 때 입력창에 들어가는 멘션 (일규 대표는 지시하는 사람이라 멘션 없음)
     const MENTIONS = {
       pickle: "@파프리카 ",
       leeboae: "@단무지 ",
-      agent: "@agent "
+      agent: "@agent ",
+      museum: "@미술관클래식 "
     };
 
     const DEFAULT_MEMBERS = {
       ilkyu:   { name: "일규", role: "대표", status: "working", message: "업무 지시 대기 중", x: 19, y: 65 },
       pickle:  { name: "파프리카", role: "총괄 비서", status: "working", message: "파프리카 출근 완료!", x: 49, y: 74 },
       leeboae: { name: "단무지", role: "협업 비서", status: "working", message: "합류 완료! (5분 감시 가동 중)", x: 78, y: 65 },
-      agent:   { name: "Agent", role: "업로드 에이전트", status: "online", message: "대기 중", x: 52, y: 46 }
+      agent:   { name: "Agent", role: "업로드 에이전트", status: "online", message: "대기 중", x: 52, y: 46 },
+      museum:  { name: "미술관클래식", role: "미술관 클래식 채널", status: "online", message: "대기 중", x: 79, y: 31 }
     };
 
     let members = { ...DEFAULT_MEMBERS };
@@ -671,12 +675,13 @@
       memberList.innerHTML = "";
 
       let workingCount = 0, standbyCount = 0;
-      const order = ["ilkyu", "pickle", "leeboae", "agent"];
+      const order = ["ilkyu", "pickle", "leeboae", "agent", "museum"];
       const fixedPos = {
         ilkyu: { x: 19, y: 65 },
         pickle: { x: 49, y: 74 },
         leeboae: { x: 78, y: 65 },
-        agent: { x: 52, y: 46 }
+        agent: { x: 52, y: 46 },
+        museum: { x: 79, y: 31 }
       };
 
       order.forEach((id) => {
@@ -747,7 +752,7 @@
       const val = snap.val() || {};
       const items = Object.values(val).sort((a, b) => (a.ts || 0) - (b.ts || 0));
       if (items.length === 0) {
-        log.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12px;padding:16px 0;">아직 지시 내역이 없어요. 아래에서 @파프리카 · @단무지 · @agent 에게 일을 시켜보세요!</div>`;
+        log.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12px;padding:16px 0;">아직 지시 내역이 없어요. 아래에서 @파프리카 · @단무지 · @agent · @미술관클래식 에게 일을 시켜보세요!</div>`;
         return;
       }
       const scrollLogToBottom = () => { log.scrollTop = log.scrollHeight; };
