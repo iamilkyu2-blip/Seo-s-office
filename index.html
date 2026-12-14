@@ -654,8 +654,8 @@
       const m = members[id];
       const input = document.getElementById("chat-input");
       if (MENTIONS[id] && m) {
-        const tag = MENTIONS[id];
-        if (!input.value.startsWith("@")) input.value = tag + input.value;
+        // 이미 멘션이 들어가 있으면 그 멘션만 새 담당자로 바꾸고, 쓴 내용은 그대로 둔다
+        input.value = MENTIONS[id] + input.value.replace(/^@\S+\s*/, "");
         input.focus();
       }
       render();
